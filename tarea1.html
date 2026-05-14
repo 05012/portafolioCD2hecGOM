@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tarea 1 · Tim Berners-Lee</title>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --royal-blue: #1a3fa0;
+      --royal-blue-dark: #0f2870;
+      --royal-blue-light: #2756d4;
+      --red: #c0211b;
+      --red-light: #e02a23;
+      --white: #f8f9ff;
+      --off-white: #edf0fb;
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background-color: var(--white);
+      color: var(--royal-blue-dark);
+      overflow-x: hidden;
+    }
+
+    /* ── NAV BACK BUTTON ───────────────────────────────────── */
+    .nav-back {
+      position: fixed;
+      top: 1.4rem;
+      left: 1.6rem;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.7);
+      text-decoration: none;
+      padding: 0.5rem 1.1rem 0.5rem 0.85rem;
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 100px;
+      background: rgba(15,40,112,0.55);
+      backdrop-filter: blur(10px);
+      transition: all 0.25s ease;
+      animation: fadeDown 0.7s 0.3s ease both;
+    }
+    .nav-back:hover {
+      background: rgba(192,33,27,0.4);
+      border-color: rgba(255,255,255,0.35);
+      color: white;
+      transform: translateX(-3px);
+    }
+    .nav-back svg { transition: transform 0.2s ease; }
+    .nav-back:hover svg { transform: translateX(-3px); }
+
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── HERO COVER ────────────────────────────────────────── */
+    .hero {
+      position: relative;
+      height: 100vh;
+      min-height: 560px;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+      background: var(--royal-blue-dark);
+    }
+
+    /* Horizontal grid (different from main page vertical grid) */
+    .hero-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+      background-size: 60px 60px;
+      animation: gridShift 18s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes gridShift {
+      from { background-position: 0 0; }
+      to   { background-position: -60px 0; }
+    }
+
+    /* Canvas */
+    #hero-canvas {
+      position: absolute;
+      inset: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 1;
+    }
+
+    /* Large diagonal red stripe accent */
+    .hero-diagonal {
+      position: absolute;
+      width: 4px;
+      height: 140%;
+      background: linear-gradient(180deg, transparent, var(--red) 40%, var(--red-light) 60%, transparent);
+      top: -20%; right: 28%;
+      transform: rotate(12deg);
+      opacity: 0.5;
+      animation: diagonalFade 2s ease both;
+      pointer-events: none; z-index: 2;
+    }
+    .hero-diagonal-2 {
+      right: auto; left: 15%;
+      transform: rotate(12deg);
+      opacity: 0.2;
+      animation-delay: 0.3s;
+    }
+    @keyframes diagonalFade {
+      from { opacity: 0; } to { opacity: 0.5; }
+    }
+
+    /* Circle glow - positioned top-right (different from main) */
+    .hero-glow {
+      position: absolute;
+      width: 600px; height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(192,33,27,0.2) 0%, rgba(39,86,212,0.25) 50%, transparent 70%);
+      top: -100px; right: -100px;
+      animation: glowRotate 12s linear infinite;
+      pointer-events: none; z-index: 1;
+    }
+    @keyframes glowRotate {
+      0%   { transform: scale(1) rotate(0deg); }
+      50%  { transform: scale(1.08) rotate(180deg); }
+      100% { transform: scale(1) rotate(360deg); }
+    }
+
+    /* WWW floating text */
+    .hero-www {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(8rem, 20vw, 18rem);
+      font-weight: 800;
+      color: rgba(255,255,255,0.025);
+      letter-spacing: -0.05em;
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 2;
+      animation: wwwPulse 6s ease-in-out infinite;
+      user-select: none;
+    }
+    @keyframes wwwPulse {
+      0%,100% { opacity: 0.025; letter-spacing: -0.05em; }
+      50%     { opacity: 0.045; letter-spacing: -0.03em; }
+    }
+
+    /* Floating tech words */
+    .hero-tag {
+      position: absolute;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.6rem;
+      font-weight: 500;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.12);
+      pointer-events: none; z-index: 3;
+    }
+    .ht1 { top: 18%; left: 6%;  animation: floatTag 7s ease-in-out infinite; }
+    .ht2 { top: 30%; right: 5%; animation: floatTag 9s 1s ease-in-out infinite; }
+    .ht3 { bottom: 35%; left: 8%; animation: floatTag 6s 2s ease-in-out infinite; }
+    .ht4 { top: 55%; right: 8%; animation: floatTag 8s 0.5s ease-in-out infinite; }
+    @keyframes floatTag {
+      0%,100% { transform: translateY(0); opacity: 0.12; }
+      50%     { transform: translateY(-10px); opacity: 0.22; }
+    }
+
+    /* Hero bottom content */
+    .hero-content {
+      position: relative;
+      z-index: 10;
+      padding: 0 3rem 4rem;
+      max-width: 900px;
+    }
+
+    .hero-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.65rem;
+      font-weight: 500;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--red-light);
+      margin-bottom: 1.2rem;
+      opacity: 0;
+      animation: fadeUp 0.7s 0.5s ease forwards;
+    }
+    .hero-label::before {
+      content: '';
+      display: inline-block;
+      width: 24px; height: 1.5px;
+      background: var(--red-light);
+    }
+
+    .hero-title {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2.4rem, 6vw, 5rem);
+      font-weight: 800;
+      line-height: 1.0;
+      color: var(--white);
+      letter-spacing: -0.03em;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.7s ease forwards;
+    }
+    .hero-title .accent { color: var(--red-light); }
+
+    .hero-meta {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      margin-top: 1.6rem;
+      opacity: 0;
+      animation: fadeUp 0.7s 1s ease forwards;
+    }
+    .hero-meta-item {
+      font-size: 0.72rem;
+      color: rgba(255,255,255,0.4);
+      letter-spacing: 0.08em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .hero-meta-item::before {
+      content: '';
+      width: 4px; height: 4px;
+      border-radius: 50%;
+      background: var(--red);
+    }
+    .hero-meta-item:first-child::before { display: none; }
+
+    /* Scroll bar at bottom */
+    .hero-progress {
+      position: absolute;
+      bottom: 0; left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--red), var(--royal-blue-light));
+      z-index: 20;
+      transition: width 0.1s linear;
+    }
+
+    /* ── ARTICLE BODY ──────────────────────────────────────── */
+    .article-body {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 5rem 2rem 6rem;
+    }
+
+    /* Intro large text */
+    .article-intro {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(1.15rem, 2.5vw, 1.5rem);
+      font-weight: 600;
+      line-height: 1.55;
+      color: var(--royal-blue);
+      border-left: 3px solid var(--red);
+      padding-left: 1.5rem;
+      margin-bottom: 3rem;
+    }
+
+    /* Section heading */
+    .article-h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--royal-blue-dark);
+      letter-spacing: -0.01em;
+      margin: 3rem 0 1rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .article-h2::before {
+      content: '';
+      display: inline-block;
+      width: 14px; height: 14px;
+      background: var(--red);
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .article-p {
+      font-size: 0.95rem;
+      font-weight: 300;
+      line-height: 1.85;
+      color: #3a4a6a;
+      margin-bottom: 1.2rem;
+    }
+
+    /* Timeline */
+    .timeline {
+      position: relative;
+      margin: 2.5rem 0;
+      padding-left: 2rem;
+    }
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 2px;
+      background: linear-gradient(180deg, var(--red), var(--royal-blue-light));
+    }
+    .timeline-item {
+      position: relative;
+      margin-bottom: 2rem;
+    }
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: -2.45rem; top: 5px;
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: var(--red);
+      border: 2px solid var(--white);
+      box-shadow: 0 0 0 2px var(--red);
+    }
+    .timeline-year {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      color: var(--red);
+      margin-bottom: 0.3rem;
+    }
+    .timeline-text {
+      font-size: 0.9rem;
+      font-weight: 300;
+      line-height: 1.7;
+      color: #3a4a6a;
+    }
+    .timeline-title {
+      font-weight: 600;
+      color: var(--royal-blue-dark);
+    }
+
+    /* Info cards */
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 1.2rem;
+      margin: 2.5rem 0;
+    }
+    .info-card {
+      background: var(--off-white);
+      border-radius: 12px;
+      padding: 1.4rem;
+      border: 1px solid rgba(26,63,160,0.08);
+      border-top: 3px solid var(--red);
+    }
+    .info-card-label {
+      font-size: 0.6rem;
+      font-weight: 500;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--red);
+      margin-bottom: 0.5rem;
+    }
+    .info-card-value {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--royal-blue-dark);
+      line-height: 1.3;
+    }
+
+    /* Quote block */
+    .article-quote {
+      background: var(--royal-blue-dark);
+      border-radius: 14px;
+      padding: 2rem 2.2rem;
+      margin: 3rem 0;
+      position: relative;
+      overflow: hidden;
+    }
+    .article-quote::before {
+      content: '"';
+      position: absolute;
+      top: -1rem; left: 1rem;
+      font-family: 'Syne', sans-serif;
+      font-size: 8rem;
+      font-weight: 800;
+      color: rgba(255,255,255,0.05);
+      line-height: 1;
+      pointer-events: none;
+    }
+    .article-quote p {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 600;
+      line-height: 1.6;
+      color: var(--white);
+      position: relative;
+      z-index: 1;
+    }
+    .article-quote cite {
+      display: block;
+      margin-top: 1rem;
+      font-size: 0.72rem;
+      font-weight: 300;
+      letter-spacing: 0.1em;
+      color: var(--red-light);
+      font-style: normal;
+      text-transform: uppercase;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Tag pills */
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 1.5rem;
+    }
+    .tag {
+      font-size: 0.68rem;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--royal-blue);
+      background: rgba(26,63,160,0.08);
+      border: 1px solid rgba(26,63,160,0.15);
+      padding: 0.35rem 0.9rem;
+      border-radius: 100px;}
+
+    /* Divider */
+    .article-divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(26,63,160,0.15), transparent);
+      margin: 3rem 0;
+    }
+
+    /* Back button bottom */
+    .btn-back-bottom {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      color: var(--white);
+      background: var(--royal-blue);
+      padding: 0.7rem 1.5rem;
+      border-radius: 10px;
+      text-decoration: none;
+      transition: background 0.2s, transform 0.15s;
+      margin-top: 2rem;
+    }
+    .btn-back-bottom:hover {
+      background: var(--red);
+      transform: translateX(-3px);
+    }
+
+    /* ── FOOTER ─────────────────────────────────── */
+    footer {
+      background: var(--royal-blue-dark);
+      color: rgba(255,255,255,0.35);
+      text-align: center;
+      padding: 2rem;
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+    }
+    footer span { color: var(--red-light); }
+
+    /* Quiz */
+    .quiz-box{background:var(--royal-blue-dark);border-radius:16px;padding:2rem;margin:2.5rem 0;}
+    .quiz-title{font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;color:var(--white);margin-bottom:1.2rem;}
+    .quiz-q{font-size:.88rem;font-weight:300;color:rgba(255,255,255,.7);margin-bottom:1rem;line-height:1.6;}
+    .quiz-options{display:flex;flex-direction:column;gap:.6rem;}
+    .quiz-opt{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:.7rem 1rem;font-family:'DM Sans',sans-serif;font-size:.85rem;color:rgba(255,255,255,.7);cursor:pointer;transition:all .2s ease;text-align:left;}
+    .quiz-opt:hover{background:rgba(39,86,212,.25);border-color:rgba(39,86,212,.5);color:white;}
+    .quiz-opt.correct{background:rgba(26,122,74,.25);border-color:rgba(26,122,74,.5);color:#52c990;}
+    .quiz-opt.wrong{background:rgba(192,33,27,.2);border-color:rgba(192,33,27,.4);color:#e05252;}
+    .quiz-feedback{margin-top:.8rem;font-size:.8rem;color:rgba(255,255,255,.5);display:none;line-height:1.5;}
+    .quiz-feedback.show{display:block;}
+    .quiz-next{margin-top:1rem;background:var(--royal-blue-light);border:none;border-radius:8px;padding:.7rem 1.4rem;font-family:'DM Sans',sans-serif;font-size:.8rem;color:white;cursor:pointer;transition:all .2s ease;}
+    .quiz-next:hover{background:var(--red);}
+    .quiz-progress{display:flex;gap:.4rem;margin-bottom:1.2rem;}
+    .quiz-dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.15);}
+    .quiz-dot.active{background:var(--red-light);}
+    .quiz-dot.answered{background:#52c990;}
+  </style>
+</head>
+<body>
+
+  <!-- ── BACK BUTTON ─────────────────────────────────────── -->
+  <a href="index.html" class="nav-back">
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+      <path d="M9 2L4 7l5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    Volver al Portafolio
+  </a>
+
+  <!-- ── HERO ────────────────────────────────────────────── -->
+  <section class="hero">
+    <canvas id="hero-canvas"></canvas>
+    <div class="hero-grid"></div>
+    <div class="hero-glow"></div>
+    <div class="hero-diagonal"></div>
+    <div class="hero-diagonal hero-diagonal-2"></div>
+    <div class="hero-www">WWW</div>
+
+    <span class="hero-tag ht1">HTML · CSS · HTTP</span>
+    <span class="hero-tag ht2">World Wide Web</span>
+    <span class="hero-tag ht3">CERN · 1989</span>
+    <span class="hero-tag ht4">Open Web · W3C</span>
+
+    <div class="hero-content">
+      <p class="hero-label">Tarea 01 · Cultura Digital 2</p>
+      <h1 class="hero-title">
+        Tim<br/>Berners<span class="accent">-Lee</span>
+      </h1>
+      <div class="hero-meta">
+        <span class="hero-meta-item">El Padre del Internet</span>
+        <span class="hero-meta-item">Héctor Gómez</span>
+        <span class="hero-meta-item">2° Semestre IA</span>
+      </div>
+    </div>
+
+    <div class="hero-progress" id="progress-bar"></div>
+  </section>
+
+  <!-- ── ARTICLE ─────────────────────────────────────────── -->
+  <article class="article-body">
+
+    <p class="article-intro">
+      Tim Berners-Lee es el científico británico que, en 1989, inventó la World Wide Web (WWW), transformando para siempre la manera en que la humanidad accede, comparte y genera información.
+    </p>
+
+    <div class="info-grid">
+      <div class="info-card">
+        <p class="info-card-label">Nombre completo</p>
+        <p class="info-card-value">Sir Timothy John Berners-Lee</p>
+      </div>
+      <div class="info-card">
+        <p class="info-card-label">Nacimiento</p>
+        <p class="info-card-value">8 de junio de 1955, Londres, Inglaterra</p>
+      </div>
+      <div class="info-card">
+        <p class="info-card-label">Invención</p>
+        <p class="info-card-value">World Wide Web (1989)</p>
+      </div>
+      <div class="info-card">
+        <p class="info-card-label">Organización</p>
+        <p class="info-card-value">W3C — World Wide Web Consortium</p>
+      </div>
+    </div>
+
+    <h2 class="article-h2">¿Quién es Tim Berners-Lee?</h2>
+    <p class="article-p">
+      Timothy John Berners-Lee nació el 8 de junio de 1955 en Londres, Inglaterra. Desde pequeño estuvo rodeado de tecnología: sus padres trabajaron en el primer ordenador comercial vendido en el Reino Unido. Estudió física en el Exeter College de Oxford y posteriormente comenzó su carrera en el área de la informática.
+    </p>
+    <p class="article-p">
+      En 1980 trabajó como consultor independiente en el CERN (Organización Europea para la Investigación Nuclear) en Ginebra, Suiza. Fue allí donde desarrolló su primer sistema de gestión de información llamado <strong>ENQUIRE</strong>, un prototipo que sentaría las bases de lo que sería su mayor contribución al mundo.
+    </p>
+
+    <h2 class="article-h2">La Invención de la World Wide Web</h2>
+    <p class="article-p">
+      En 1989, mientras trabajaba nuevamente en el CERN, Berners-Lee presentó una propuesta titulada <em>"Information Management: A Proposal"</em>. En ella planteaba un sistema de hipertexto distribuido que permitiría a los investigadores compartir información de forma sencilla a través de una red. Su supervisor la anotó simplemente con la frase: <em>"Vague but exciting"</em> (Vaga pero emocionante).
+    </p>
+    <p class="article-p">
+      Para 1990, junto con Robert Cailliau, desarrolló los tres pilares fundamentales de la Web: el lenguaje <strong>HTML</strong> (HyperText Markup Language), el protocolo <strong>HTTP</strong> (HyperText Transfer Protocol) y el sistema de direcciones <strong>URL</strong> (Uniform Resource Locator). El 6 de agosto de 1991 lanzó el primer sitio web de la historia en el CERN.
+    </p>
+
+    <div class="article-quote">
+      <p>La Web no es para mí; es para todos. Debería ser un espacio en el que cualquier persona pueda leer, escribir y participar —y la innovación en ello debería ser descentralizada y abierta.</p>
+      <cite>— Tim Berners-Lee</cite>
+    </div>
+
+    <h2 class="article-h2">Cronología</h2>
+    <div class="timeline">
+      <div class="timeline-item">
+        <p class="timeline-year">1955</p>
+        <p class="timeline-text"><span class="timeline-title">Nacimiento.</span> Nace en Londres, hijo de matemáticos que trabajaron con el primer ordenador comercial británico.</p>
+      </div>
+      <div class="timeline-item">
+        <p class="timeline-year">1976</p>
+        <p class="timeline-text"><span class="timeline-title">Licenciatura en Física.</span> Se gradúa en el Queen's College, Universidad de Oxford.</p>
+      </div>
+      <div class="timeline-item">
+        <p class="timeline-year">1980</p>
+        <p class="timeline-text"><span class="timeline-title">ENQUIRE.</span> Desarrolla su primer sistema de hipertexto durante su primera estancia en el CERN.</p>
+      </div>
+      <div class="timeline-item">
+        <p class="timeline-year">1989</p>
+        <p class="timeline-text"><span class="timeline-title">Propuesta de la Web.</span> Presenta su propuesta formal de un sistema de información en red en el CERN.</p>
+      </div>
+      <div class="timeline-item">
+        <p class="timeline-year">1991</p>
+        <p class="timeline-text"><span class="timeline-title">Primer sitio web.</span> El 6 de agosto se publica el primer sitio web de la historia en info.cern.ch.</p>
+      </div>
+      <div class="timeline-item">
+        <p class="timeline-year">1994</p>
+        <p class="timeline-text"><span class="timeline-title">Fundación del W3C.</span> Crea el World Wide Web Consortium para estandarizar y guiar el desarrollo de la Web.</p>
+      </div>
+      <div class="timeline-item">
+        <p class="timeline-year">2004</p>
+        <p class="timeline-text"><span class="timeline-title">Caballero del Imperio Británico.</span> La Reina Isabel II le otorga el título de Sir.</p>
+      </div>
+      <div class="timeline-item">
+        <p class="timeline-year">2016</p>
+        <p class="timeline-text"><span class="timeline-title">Premio Turing.</span> Recibe el mayor galardón de las Ciencias de la Computación por su invención de la Web.</p>
+      </div>
+    </div>
+
+    <h2 class="article-h2">Su Legado y Postura Actual</h2>
+    <p class="article-p">
+      A diferencia de muchos inventores, Berners-Lee nunca patentó su invención. Decidió que la Web fuera abierta y libre, disponible para cualquier persona en el mundo sin costo alguno. Esta decisión cambió la historia de la humanidad y permitió el surgimiento de una economía digital global.
+    </p>
+    <p class="article-p">
+      Hoy en día, Berners-Lee es un defensor activo de la privacidad en internet, la neutralidad de la red y los derechos digitales. En 2018 lanzó el proyecto <strong>Solid</strong>, una plataforma que busca devolver el control de los datos personales a los usuarios, frente al poder de las grandes corporaciones tecnológicas.
+    </p>
+
+    <div class="article-divider"></div>
+
+    <h2 class="article-h2">Conceptos Clave</h2>
+    <p class="article-p">Los tres pilares técnicos que Berners-Lee desarrolló y que siguen siendo la base de la web actual:</p>
+    <div class="tag-list">
+      <span class="tag">HTML</span>
+      <span class="tag">HTTP</span>
+      <span class="tag">URL</span>
+      <span class="tag">World Wide Web</span>
+      <span class="tag">Hipertexto</span>
+      <span class="tag">Web Abierta</span>
+      <span class="tag">W3C</span>
+      <span class="tag">Neutralidad de la Red</span>
+      <span class="tag">Privacidad Digital</span>
+      <span class="tag">Proyecto Solid</span>
+    </div>
+    <div class="article-divider"></div>
+
+    <!-- ═══════════════════════════════════ -->
+  <!--  QUIZ · ¿QUÉ APRENDISTE?           -->
+  <!-- ═══════════════════════════════════ -->
+  <div class="quiz-box">
+    <p class="quiz-title">🧪 Mini Quiz · ¿Qué aprendiste?</p>
+    <div class="quiz-progress" id="quiz-progress">
+      <span class="quiz-dot active"></span>
+      <span class="quiz-dot"></span>
+      <span class="quiz-dot"></span>
+      <span class="quiz-dot"></span>
+      <span class="quiz-dot"></span>
+    </div>
+    <p class="quiz-q" id="quiz-question">¿En qué año Tim Berners-Lee inventó la World Wide Web?</p>
+    <div class="quiz-options" id="quiz-options">
+      <button class="quiz-opt" onclick="checkAnswer(this, false)">1985</button>
+      <button class="quiz-opt" onclick="checkAnswer(this, true)">1989</button>
+      <button class="quiz-opt" onclick="checkAnswer(this, false)">1991</button>
+      <button class="quiz-opt" onclick="checkAnswer(this, false)">1995</button>
+    </div>
+    <p class="quiz-feedback" id="quiz-feedback"></p>
+    <button class="quiz-next" id="quiz-next" onclick="nextQuestion()" style="display:none;">Siguiente pregunta →</button>
+  </div>
+
+  </article>
+
+  <footer>Portafolio · Cultura Digital 2 &nbsp;·&nbsp; <span>Héctor Gómez</span> &nbsp;·&nbsp; 2026</footer>
+
+  <script>
+    // ── PARTICLES (same system as main page) ───────────────
+    const canvas = document.getElementById('hero-canvas');
+    const ctx = canvas.getContext('2d');
+    let W, H, particles = [];
+
+    function resize() {
+      W = canvas.width  = canvas.offsetWidth;
+      H = canvas.height = canvas.offsetHeight;
+    }
+    window.addEventListener('resize', () => { resize(); init(); });
+    resize();
+
+    const COLORS = ['rgba(39,86,212,','rgba(192,33,27,','rgba(248,249,255,'];
+    function rand(a,b){ return Math.random()*(b-a)+a; }
+
+    function createParticle(){
+      return {
+        x: rand(0,W), y: rand(0,H),
+        vx: rand(-0.25,0.25), vy: rand(-0.25,0.25),
+        r: rand(1,2.5),
+        alpha: rand(0.15,0.55),
+        color: COLORS[Math.floor(Math.random()*COLORS.length)],
+        pulse: rand(0,Math.PI*2),
+        pulseSpeed: rand(0.008,0.025)
+      };
+    }
+
+    function init(){
+      const count = Math.min(Math.floor(W*H/10000), 70);
+      particles = Array.from({length: count}, createParticle);
+    }
+    init();
+
+    function draw(){
+      ctx.clearRect(0,0,W,H);
+      for(let i=0;i<particles.length;i++){
+        for(let j=i+1;j<particles.length;j++){
+          const dx=particles[i].x-particles[j].x, dy=particles[i].y-particles[j].y;
+          const dist=Math.sqrt(dx*dx+dy*dy);
+          if(dist<120){
+            ctx.beginPath();
+            ctx.moveTo(particles[i].x,particles[i].y);
+            ctx.lineTo(particles[j].x,particles[j].y);
+            ctx.strokeStyle=`rgba(39,86,212,${(1-dist/120)*0.12})`;
+            ctx.lineWidth=0.6;
+            ctx.stroke();
+          }
+        }
+      }
+      particles.forEach(p=>{
+        p.pulse+=p.pulseSpeed;
+        const r=p.r+Math.sin(p.pulse)*0.35;
+        const a=p.alpha*(0.75+0.25*Math.sin(p.pulse));
+        ctx.beginPath();
+        ctx.arc(p.x,p.y,r,0,Math.PI*2);
+        ctx.fillStyle=p.color+a+')';
+        ctx.fill();
+        p.x+=p.vx; p.y+=p.vy;
+        if(p.x<-10)p.x=W+10; if(p.x>W+10)p.x=-10;
+        if(p.y<-10)p.y=H+10; if(p.y>H+10)p.y=-10;
+      });
+      requestAnimationFrame(draw);
+    }
+    draw();
+
+    // ── SCROLL PROGRESS BAR ────────────────────────────────
+    const bar = document.getElementById('progress-bar');
+    window.addEventListener('scroll', () => {
+      const scrollTop = window.scrollY;
+      const docH = document.documentElement.scrollHeight - window.innerHeight;
+      bar.style.width = (scrollTop / docH * 100) + '%';
+    });
+
+    // Quiz
+  const quizData = [
+    {
+      question: "¿En qué año Tim Berners-Lee inventó la World Wide Web?",
+      options: ["1985", "1989", "1991", "1995"],
+      correct: 1,
+      feedback: "¡Correcto! En 1989, Tim Berners-Lee presentó su propuesta de la World Wide Web mientras trabajaba en el CERN."
+    },
+    {
+      question: "¿Cuál fue la primera página web de la historia?",
+      options: ["www.google.com", "info.cern.ch", "timbernerslee.com", "www.w3.org"],
+      correct: 1,
+      feedback: "¡Correcto! info.cern.ch fue el primer sitio web, lanzado el 6 de agosto de 1991 en el CERN."
+    },
+    {
+      question: "¿Qué significa W3C?",
+      options: ["World Wide Web Company", "World Wide Web Consortium", "Web World Wide Community", "World Web Wide Center"],
+      correct: 1,
+      feedback: "¡Correcto! W3C significa World Wide Web Consortium, fundado por Berners-Lee en 1994 para estandarizar la web."
+    },
+    {
+      question: "¿Cuál de estos NO es uno de los tres pilares de la Web creados por Berners-Lee?",
+      options: ["HTML", "HTTP", "URL", "CSS"],
+      correct: 3,
+      feedback: "¡Correcto! CSS no fue creado por Berners-Lee. Los tres pilares son HTML, HTTP y URL."
+    },
+    {
+      question: "¿Qué premio recibió Tim Berners-Lee en 2016?",
+      options: ["Premio Nobel", "Premio Turing", "Premio Pulitzer", "Medalla Fields"],
+      correct: 1,
+      feedback: "¡Correcto! En 2016 recibió el Premio Turing, el mayor galardón de las Ciencias de la Computación."
+    }
+  ];
+
+  let currentQuestion = 0;
+  let score = 0;
+
+  function checkAnswer(btn, isCorrect) {
+    const opts = document.querySelectorAll('.quiz-opt');
+    const fb = document.getElementById('quiz-feedback');
+    const nextBtn = document.getElementById('quiz-next');
+    const dots = document.querySelectorAll('.quiz-dot');
+
+    opts.forEach(o => o.disabled = true);
+    dots[currentQuestion].classList.remove('active');
+    dots[currentQuestion].classList.add('answered');
+
+    if (isCorrect) {
+      btn.classList.add('correct');
+      fb.textContent = quizData[currentQuestion].feedback;
+      fb.style.color = '#52c990';
+      score++;
+    } else {
+      btn.classList.add('wrong');
+      const correctIndex = quizData[currentQuestion].correct;
+      opts[correctIndex].classList.add('correct');
+      fb.textContent = '❌ No exactamente. ' + quizData[currentQuestion].feedback;
+      fb.style.color = '#e05252';
+    }
+
+    fb.classList.add('show');
+
+    if (currentQuestion < quizData.length - 1) {
+      nextBtn.style.display = 'inline-block';
+    } else {
+      nextBtn.textContent = 'Ver resultado final 🏆';
+      nextBtn.style.display = 'inline-block';
+    }
+  }
+
+  function nextQuestion() {
+    currentQuestion++;
+
+    if (currentQuestion >= quizData.length) {
+      showFinalResult();
+      return;
+    }
+
+    const q = quizData[currentQuestion];
+    document.getElementById('quiz-question').textContent = q.question;
+
+    const optsContainer = document.getElementById('quiz-options');
+    optsContainer.innerHTML = '';
+    q.options.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'quiz-opt';
+      btn.textContent = opt;
+      btn.onclick = function() { checkAnswer(this, i === q.correct); };
+      optsContainer.appendChild(btn);
+    });
+
+    document.getElementById('quiz-feedback').classList.remove('show');
+    document.getElementById('quiz-next').style.display = 'none';
+
+    const dots = document.querySelectorAll('.quiz-dot');
+    if (dots[currentQuestion]) dots[currentQuestion].classList.add('active');
+  }
+
+  function showFinalResult() {
+    const percentage = Math.round((score / quizData.length) * 100);
+    let message = '';
+    if (percentage === 100) message = '🎉 ¡Perfecto! Eres un experto en la historia de la Web.';
+    else if (percentage >= 80) message = '👏 ¡Muy bien! Conoces bien la historia de Tim Berners-Lee.';
+    else if (percentage >= 60) message = '👍 ¡Bien hecho! Pero aún puedes aprender más.';
+    else message = '📚 Sigue estudiando la historia de la Web, ¡tú puedes mejorar!';
+
+    document.querySelector('.quiz-box').innerHTML = `
+      <p class="quiz-title">🏆 Resultado Final</p>
+      <p style="font-size:3rem;font-family:'Syne',sans-serif;color:white;text-align:center;margin:1rem 0;">${score}/${quizData.length}</p>
+      <p style="font-size:1.1rem;color:rgba(255,255,255,.7);text-align:center;margin-bottom:1.5rem;">${percentage}% de aciertos</p>
+      <p style="font-size:.9rem;color:rgba(255,255,255,.5);text-align:center;">${message}</p>
+      <button class="quiz-next" onclick="location.reload()" style="display:block;margin:1.5rem auto 0;">Reintentar quiz ↻</button>
+    `;
+  }
+  </script>
+</body>
+</html>

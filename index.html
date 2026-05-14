@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Portafolio · Cultura Digital 2</title>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --royal-blue: #1a3fa0;
+      --royal-blue-dark: #0f2870;
+      --royal-blue-light: #2756d4;
+      --red: #c0211b;
+      --red-light: #e02a23;
+      --white: #f8f9ff;
+      --off-white: #edf0fb;
+      --grid-color: rgba(26, 63, 160, 0.07);
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background-color: var(--white);
+      color: var(--royal-blue-dark);
+      overflow-x: hidden;
+    }
+
+    /* ── COVER ─────────────────────────────────────────────── */
+    .cover {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--royal-blue-dark);
+      overflow: hidden;
+    }
+
+    /* Animated grid background */
+    .cover-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(26,63,160,0.18) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(26,63,160,0.18) 1px, transparent 1px);
+      background-size: 48px 48px;
+      animation: gridDrift 20s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes gridDrift {
+      from { background-position: 0 0; }
+      to   { background-position: 48px 48px; }
+    }
+
+    /* Canvas for particles */
+    #particles-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Pulsing glow */
+    .cover-glow {
+      position: absolute;
+      width: 700px;
+      height: 700px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(39,86,212,0.4) 0%, transparent 70%);
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      animation: glowPulse 4s ease-in-out infinite;
+      pointer-events: none;
+      z-index: 2;
+    }
+    @keyframes glowPulse {
+      0%, 100% { transform: translate(-50%,-50%) scale(1);   opacity: 0.7; }
+      50%       { transform: translate(-50%,-50%) scale(1.15); opacity: 1;   }
+    }
+
+    /* Red accent glow */
+    .cover-glow-red {
+      position: absolute;
+      width: 300px; height: 300px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(192,33,27,0.25) 0%, transparent 70%);
+      bottom: 15%; right: 12%;
+      animation: glowPulse 5s 1s ease-in-out infinite;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Animated vertical stripes */
+    .cover-stripe {
+      position: absolute;
+      width: 1px;
+      height: 0;
+      background: linear-gradient(180deg, transparent 0%, var(--red) 40%, var(--red) 60%, transparent 100%);
+      left: 10%; top: 0;
+      animation: stripeGrow 1.5s 0.3s cubic-bezier(0.22,1,0.36,1) forwards;
+      opacity: 0.5; z-index: 2;
+    }
+    .cover-stripe-2 { left: auto; right: 10%; animation-delay: 0.5s; opacity: 0.3; }
+    @keyframes stripeGrow {
+      from { height: 0; opacity: 0; }
+      to   { height: 100%; opacity: 0.5; }
+    }
+
+    /* Orbiting geometric shapes */
+    .geo { position: absolute; pointer-events: none; z-index: 3; }
+
+    .geo-1 {
+      width: 100px; height: 100px;
+      border: 1.5px solid rgba(255,255,255,0.12);
+      top: 12%; left: 8%;
+      animation: floatA 8s ease-in-out infinite, spinSlow 20s linear infinite;
+    }
+    .geo-2 {
+      width: 55px; height: 55px;
+      border: 1.5px solid rgba(192,33,27,0.4);
+      bottom: 20%; right: 10%;
+      animation: floatB 6s ease-in-out infinite, spinSlow 14s linear infinite reverse;
+    }
+    .geo-3 {
+      width: 180px; height: 180px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.05);
+      bottom: 8%; left: 18%;
+      animation: floatA 10s 1s ease-in-out infinite;
+    }
+    .geo-4 {
+      width: 70px; height: 70px;
+      border: 1.5px solid rgba(255,255,255,0.1);
+      top: 18%; right: 18%;
+      animation: floatB 7s 0.5s ease-in-out infinite, spinSlow 18s linear infinite;
+    }
+    .geo-5 {
+      width: 40px; height: 40px;
+      border: 1px solid rgba(192,33,27,0.25);
+      top: 55%; left: 5%;
+      border-radius: 50%;
+      animation: floatA 5s 2s ease-in-out infinite;
+    }
+
+    @keyframes floatA {
+      0%,100% { transform: translateY(0px) rotate(15deg); }
+      50%      { transform: translateY(-18px) rotate(25deg); }
+    }
+    @keyframes floatB {
+      0%,100% { transform: translateY(0px) rotate(30deg); }
+      50%      { transform: translateY(14px) rotate(45deg); }
+    }
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+
+    /* Animated corner brackets */
+    .bracket {
+      position: absolute;
+      width: 50px; height: 50px;
+      pointer-events: none; z-index: 4;
+    }
+    .bracket-tl {
+      top: 32px; left: 40px;
+      border-top: 2px solid transparent;
+      border-left: 2px solid transparent;
+      animation: bracketDrawTL 1s 0.8s cubic-bezier(0.22,1,0.36,1) forwards;
+    }
+    .bracket-br {
+      bottom: 32px; right: 40px;
+      border-bottom: 2px solid transparent;
+      border-right: 2px solid transparent;
+      animation: bracketDrawBR 1s 1s cubic-bezier(0.22,1,0.36,1) forwards;
+    }
+    @keyframes bracketDrawTL {
+      to { border-top-color: var(--red); border-left-color: var(--red); }
+    }
+    @keyframes bracketDrawBR {
+      to { border-bottom-color: var(--red); border-right-color: var(--red); }
+    }
+
+    /* Horizontal scan line */
+    .scan-line {
+      position: absolute;
+      left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(39,86,212,0.6), rgba(192,33,27,0.6), transparent);
+      top: 0;
+      animation: scanDown 6s 1s ease-in-out infinite;
+      pointer-events: none; z-index: 5;
+    }
+    @keyframes scanDown {
+      0%   { top: -2px; opacity: 0; }
+      5%   { opacity: 1; }
+      95%  { opacity: 0.4; }
+      100% { top: 100%; opacity: 0; }
+    }
+
+    /* Cover content */
+    .cover-content {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      padding: 2rem;
+    }
+
+    .cover-eyebrow {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.35em;
+      color: rgba(255,255,255,0.45);
+      text-transform: uppercase;
+      margin-bottom: 1.2rem;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.4s ease forwards;
+    }
+
+    .cover-title {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2.8rem, 7vw, 5.5rem);
+      font-weight: 800;
+      line-height: 1.05;
+      color: var(--white);
+      letter-spacing: -0.02em;
+      opacity: 0;
+      animation: fadeUp 0.9s 0.7s ease forwards;
+    }
+    .cover-title span { color: var(--red-light); }
+
+    /* Glitch effect on title hover */
+    .cover-title:hover {
+      animation: glitch 0.4s steps(2) both;
+    }
+    @keyframes glitch {
+      0%   { text-shadow: none; transform: none; }
+      20%  { text-shadow: -3px 0 var(--red-light); transform: translateX(2px); }
+      40%  { text-shadow: 3px 0 var(--royal-blue-light); transform: translateX(-2px); }
+      60%  { text-shadow: -2px 0 var(--red); transform: translateX(1px); }
+      80%  { text-shadow: 2px 0 white; transform: translateX(-1px); }
+      100% { text-shadow: none; transform: none; }
+    }
+
+    .cover-divider {
+      width: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--red), var(--royal-blue-light));
+      margin: 1.8rem auto;
+      border-radius: 2px;
+      animation: dividerGrow 0.8s 1.3s cubic-bezier(0.22,1,0.36,1) forwards;
+    }
+    @keyframes dividerGrow {
+      to { width: 60px; }
+    }
+
+    /* Typewriter subtitle */
+    .cover-subtitle {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 300;
+      letter-spacing: 0.18em;
+      color: rgba(255,255,255,0.5);
+      text-transform: uppercase;
+      overflow: hidden;
+      white-space: nowrap;
+      width: 0;
+      margin: 0 auto;
+      border-right: 2px solid rgba(255,255,255,0.4);
+      animation:
+        typewriter 2.6s 1.6s steps(42) forwards,
+        blinkCursor 0.7s 1.6s step-end 12,
+        hideCursor 0s 9.5s forwards;
+    }
+    @keyframes typewriter {
+      to { width: 38ch; }
+    }
+    @keyframes blinkCursor {
+      0%,100% { border-color: rgba(255,255,255,0.4); }
+      50%     { border-color: transparent; }
+    }
+    @keyframes hideCursor {
+      to { border-color: transparent; }
+    }
+
+    .cover-author {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 400;
+      letter-spacing: 0.12em;
+      color: rgba(255,255,255,0.35);
+      margin-top: 1rem;
+      font-style: italic;
+      opacity: 0;
+      animation: fadeUp 0.8s 4.5s ease forwards;
+    }
+    .btn-instagram {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 1.4rem;
+      padding: 0.55rem 1.3rem;
+      border: 1.5px solid rgba(255,255,255,0.25);
+      border-radius: 100px;
+      color: rgba(255,255,255,0.75);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 400;
+      letter-spacing: 0.1em;
+      text-decoration: none;
+      background: rgba(255,255,255,0.05);
+      backdrop-filter: blur(6px);
+      opacity: 0;
+      animation: fadeUp 0.8s 5s ease forwards;
+      transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease, transform 0.2s ease;
+    }
+    .btn-instagram:hover {
+      background: linear-gradient(135deg, rgba(192,33,27,0.35), rgba(39,86,212,0.35));
+      border-color: rgba(255,255,255,0.6);
+      color: white;
+      transform: scale(1.05);
+    }
+
+    .btn-instagram {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 1.4rem;
+      padding: 0.55rem 1.3rem;
+      border: 1.5px solid rgba(255,255,255,0.25);
+      border-radius: 100px;
+      color: rgba(255,255,255,0.75);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 400;
+      letter-spacing: 0.1em;
+      text-decoration: none;
+      backdrop-filter: blur(6px);
+      background: rgba(255,255,255,0.05);
+      opacity: 0;
+      animation: fadeUp 0.8s 5s ease forwards;
+      transition: background 0.25s, border-color 0.25s, color 0.25s, transform 0.2s;
+    }
+    .btn-instagram:hover {
+      background: linear-gradient(135deg, rgba(192,33,27,0.35), rgba(39,86,212,0.35));
+      border-color: rgba(255,255,255,0.5);
+      color: white;
+      transform: scale(1.05);
+    }
+
+    .cover-author span {
+      color: var(--red-light);
+      font-style: normal;
+      font-weight: 500;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(28px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Scroll hint */
+    .scroll-hint {
+      position: absolute;
+      bottom: 2.5rem; left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      color: rgba(255,255,255,0.3);
+      font-size: 0.65rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      opacity: 0;
+      animation: fadeUp 0.8s 2.8s ease forwards;
+      cursor: default; z-index: 10;
+    }
+    .scroll-arrow {
+      width: 1px; height: 40px;
+      background: linear-gradient(180deg, transparent, rgba(255,255,255,0.3));
+      animation: scrollBounce 1.8s ease-in-out infinite;
+    }
+    @keyframes scrollBounce {
+      0%,100% { transform: scaleY(1); opacity: 0.4; }
+      50%     { transform: scaleY(1.4); opacity: 1; }
+    }
+
+    /* ── TASKS SECTION ──────────────────────────────────────── */
+    .tasks-section {
+      background-color: var(--off-white);
+      padding: 6rem 2rem 5rem;
+    }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: 4rem;
+    }
+
+    .section-label {
+      display: inline-block;
+      font-size: 0.65rem;
+      font-weight: 500;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--red);
+      border: 1px solid rgba(192,33,27,0.25);
+      padding: 0.35rem 1rem;
+      border-radius: 100px;
+      margin-bottom: 1rem;
+    }
+
+    .section-title {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(1.6rem, 3.5vw, 2.6rem);
+      font-weight: 700;
+      color: var(--royal-blue-dark);
+      letter-spacing: -0.02em;
+    }
+
+    /* ── CARD GRID ──────────────────────────────────────────── */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 2rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--white);
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(26, 63, 160, 0.08);
+      box-shadow: 0 4px 24px rgba(26, 63, 160, 0.06);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 16px 48px rgba(26, 63, 160, 0.14);
+    }
+
+    .card-img-wrapper {
+      position: relative;
+      height: 190px;
+      overflow: hidden;
+      background: var(--royal-blue-dark);
+    }
+
+    /* Placeholder image with icon */
+    .card-img-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, var(--royal-blue-dark) 0%, var(--royal-blue-light) 100%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-img-placeholder::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    .card-img-placeholder img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .card-number {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      font-family: 'Syne', sans-serif;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      color: rgba(255,255,255,0.5);
+      background: rgba(0,0,0,0.25);
+      padding: 4px 10px;
+      border-radius: 100px;
+    }
+
+    /* Icon inside placeholder */
+    .placeholder-icon {
+      width: 56px;
+      height: 56px;
+      opacity: 0.18;
+    }
+
+    .card-body {
+      padding: 1.4rem 1.5rem 1.6rem;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 0.75rem;
+    }
+
+    .card-tag {
+      font-size: 0.62rem;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--red);
+    }
+
+    .card-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--royal-blue-dark);
+      line-height: 1.3;
+    }
+
+    .card-desc {
+      font-size: 0.83rem;
+      font-weight: 300;
+      color: #5a6a8a;
+      line-height: 1.65;
+      flex: 1;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 0.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid rgba(26, 63, 160, 0.07);
+    }
+
+    .card-date {
+      font-size: 0.7rem;
+      font-weight: 400;
+      color: #9aa5be;
+      letter-spacing: 0.05em;
+    }
+
+    .btn-ver {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      color: var(--white);
+      background: var(--royal-blue);
+      padding: 0.5rem 1.1rem;
+      border-radius: 8px;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    .btn-ver:hover {
+      background: var(--red);
+      transform: scale(1.04);
+    }
+
+    .btn-ver svg {
+      transition: transform 0.2s ease;
+    }
+    .btn-ver:hover svg {
+      transform: translateX(3px);
+    }
+
+    /* ── FOOTER ─────────────────────────────────────────────── */
+    footer {
+      background: var(--royal-blue-dark);
+      color: rgba(255,255,255,0.35);
+      text-align: center;
+      padding: 2rem;
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+    }
+
+    footer span {
+      color: var(--red-light);
+    }
+  </style>
+  </head>
+  <body>
+
+  <!-- ══ COVER ══════════════════════════════════════════════ -->
+  <section class="cover">
+    <canvas id="particles-canvas"></canvas>
+    <div class="cover-grid"></div>
+    <div class="cover-glow"></div>
+    <div class="cover-glow-red"></div>
+    <div class="cover-stripe"></div>
+    <div class="cover-stripe cover-stripe-2"></div>
+    <div class="scan-line"></div>
+    <div class="geo geo-1"></div>
+    <div class="geo geo-2"></div>
+    <div class="geo geo-3"></div>
+    <div class="geo geo-4"></div>
+    <div class="geo geo-5"></div>
+    <div class="bracket bracket-tl"></div>
+    <div class="bracket bracket-br"></div>
+
+    <div class="cover-content">
+      <p class="cover-eyebrow">PORTAFOLIO</p>
+      <h1 class="cover-title">
+        <br/><span>Cultura Digital</span> 2
+      </h1>
+      <div class="cover-divider"></div>
+      <p class="cover-subtitle">2° Semestre de Inteligencia Artificial</p>
+      <p class="cover-author">By <span>Héctor Gómez</span></p>
+      <a href="https://www.instagram.com/www__h.xfabian" target="_blank" class="btn-instagram">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2" width="20" height="20" rx="5.5" stroke="white" stroke-width="1.8"/><circle cx="12" cy="12" r="4.5" stroke="white" stroke-width="1.8"/><circle cx="17.5" cy="6.5" r="1" fill="white"/></svg>
+        <span style="font-family: 'Dancing Script', cursive; font-size: 1rem; font-weight: 600; letter-spacing: 0.02em;">Instagram</span>
+      </a>
+    </div>
+
+    <div class="scroll-hint">
+      <span>Tareas</span>
+      <div class="scroll-arrow"></div>
+    </div>
+  </section>
+
+  <!-- ══ TASKS ══════════════════════════════════════════════ -->
+  <section class="tasks-section">
+    <div class="section-header">
+      <span class="section-label">Evidencias</span>
+      <h2 class="section-title">Mis Tareas</h2>
+    </div>
+
+    <div class="cards-grid">
+
+      <!-- CARD 1 -->
+      <article class="card">
+        <div class="card-img-wrapper">
+         <div class="card-img-placeholder">
+           <img src="imagenes/timbernerslee.jpg" width="" height="">
+          </div>
+        </div>
+        <div class="card-body">
+          <span class="card-tag">Tarea 1</span>
+          <h3 class="card-title">El padre del internet</h3>
+          <p class="card-desc">Tim Berners Lee es considerado el padre del internet,creador de la WWW.</p>
+          <div class="card-footer">
+            <span class="card-date">marzo 2026</span>
+            <a href="tarea1.html" class="btn-ver">
+              Ver tarea
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                <path d="M2 6h8M6 2l4 4-4 4" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </a>
+          </div>
+        </div>
+      </article>
+
+      <!-- CARD 2 -->
+      <article class="card">
+        <div class="card-img-wrapper">
+          <div class="card-img-placeholder">
+            <img src="imagenes/lenguajes.jpg" width="" height="">
+          </div>
+        </div>
+        <div class="card-body">
+          <span class="card-tag">Tarea 2</span>
+          <h3 class="card-title">Lenguajes de Diseño y Programacion.</h3>
+          <p class="card-desc">Existen diferentes lenguajes, cada uno con un enfoque en especifico,existen lenguajes de diseño y maquetacion y lenguajes de programacion.</p>
+          <div class="card-footer">
+            <span class="card-date">Marzo 2026</span>
+            <a href="tarea2.html" class="btn-ver">
+              Ver tarea
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                <path d="M2 6h8M6 2l4 4-4 4" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </a>
+          </div>
+        </div>
+      </article>
+
+      <!-- CARD 3 -->
+      <article class="card">
+        <div class="card-img-wrapper">
+          <div class="card-img-placeholder" >
+          <img src="imagenes/html5.jpg" width="" height="">
+          </div>
+        </div>
+        <div class="card-body">
+          <span class="card-tag">Tarea 3</span>
+          <h3 class="card-title">Guia Rapida sobre el lenguaje "HTML5"</h3>
+          <p class="card-desc">De forma muy rápida y práctica aprenderas conceptos clave del lenguaje html5 y comprenderás a como usarlo correctamente.</p>
+          <div class="card-footer">
+            <span class="card-date">Marzo 2026</span>
+            <a href="tarea3.html" class="btn-ver">
+              Ver tarea
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                <path d="M2 6h8M6 2l4 4-4 4" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </a>
+          </div>
+        </div>
+      </article>
+
+      <!-- CARD 4 -->
+      <article class="card">
+        <div class="card-img-wrapper">
+          <div class="card-img-placeholder" >
+         <img src="imagenes/css3.jpg" width="" height="">
+          </div>
+        </div>
+        <div class="card-body">
+          <span class="card-tag">Tarea 4</span>
+          <h3 class="card-title">Guía rápida sobre el lenguaje "CSS3"</h3>
+          <p class="card-desc">Aprende a darle estilo, colores, animaciones y diseño a tus páginas web con CSS3. Del selector básico al layout profesional.</p>
+          <div class="card-footer">
+            <span class="card-date">Marzo 2026</span>
+            <a href="tarea4.html" class="btn-ver">
+              Ver tarea
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                <path d="M2 6h8M6 2l4 4-4 4" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </a>
+          </div>
+        </div>
+      </article>
+
+      <!-- CARD 5 -->
+      <article class="card">
+        <div class="card-img-wrapper">
+          <div class="card-img-placeholder" style="background: linear-gradient(135deg, #0f2870 0%, #2756d4 100%);">
+           <img src="imagenes/figuras.jpg" width="" height="">
+          </div>
+        </div>
+        <div class="card-body">
+          <span class="card-tag">tarea 5</span>
+          <h3 class="card-title">Practica con HTML Y CSS</h3>
+          <p class="card-desc">En esta practica se hace el uso de la estructura basica de HTML Y CSS, para familiarizarse con la escritura de codigo.</p>
+          <div class="card-footer">
+            <span class="card-date">Abril 2026</span>
+            <a href="https://05012.github.io/practicaHTML/" class="btn-ver">
+              Ver tarea
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                <path d="M2 6h8M6 2l4 4-4 4" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </a>
+          </div>
+        </div>
+      </article>
+
+      <!-- CARD 6 -->
+      <article class="card">
+        <div class="card-img-wrapper">
+          <div class="card-img-placeholder">
+            <img src="imagenes/Python.jpg" width="100%" height="100%">
+          </div>
+        </div>
+        <div class="card-body">
+          <span class="card-tag">Tarea 6</span>
+          <h3 class="card-title">Conceptos Generales de Python</h3>
+          <p class="card-desc">Variables, tipos de datos, condicionales, bucles, funciones, clases y módulos. Todo lo que necesitas saber para programar en Python desde cero.</p>
+          <div class="card-footer">
+            <span class="card-date">Mayo 2026</span>
+            <a href="tarea6.html" class="btn-ver">
+              Ver tarea
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                <path d="M2 6h8M6 2l4 4-4 4" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </a>
+          </div>
+        </div>
+      </article>
+
+       <!-- CARD 7-->
+      <article class="card">
+        <div class="card-img-wrapper">
+          <div class="card-img-placeholder" >
+         <img src="imagenes/arduino.jpg" width="" height="">
+          </div>
+        </div>
+        <div class="card-body">
+          <span class="card-tag">Tarea 7</span>
+          <h3 class="card-title">Componentes de Arduino</h3>
+          <p class="card-desc">Sensores, actuadores, shields y hardware compatible. Todo el ecosistema de Arduino explicado de forma visual y práctica para electrónica y robótica.</p>
+          <div class="card-footer">
+            <span class="card-date">Mayo 2026</span>
+            <a href="tarea7.html" class="btn-ver">
+              Ver tarea
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                <path d="M2 6h8M6 2l4 4-4 4" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </a>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ══ FOOTER ══════════════════════════════════════════════ -->
+  <footer>
+    Centro de Bachillerato Tenologico Industrial y de Servicios #144&nbsp;·&nbsp; <span>2° Semestre IA</span> &nbsp;·&nbsp;Profesor:Jordy Chirino Balcazar
+  </footer>
+
+  <script>
+    const canvas = document.getElementById('particles-canvas');
+    const ctx = canvas.getContext('2d');
+    let W, H, particles = [];
+
+    function resize() {
+      W = canvas.width  = canvas.offsetWidth;
+      H = canvas.height = canvas.offsetHeight;
+    }
+    window.addEventListener('resize', () => { resize(); init(); });
+    resize();
+
+    const COLORS = ['rgba(39,86,212,','rgba(192,33,27,','rgba(248,249,255,'];
+    function rand(a,b){ return Math.random()*(b-a)+a; }
+
+    function createParticle(){
+      return {
+        x: rand(0,W), y: rand(0,H),
+        vx: rand(-0.3,0.3), vy: rand(-0.3,0.3),
+        r: rand(1.2,2.8),
+        alpha: rand(0.2,0.65),
+        color: COLORS[Math.floor(Math.random()*COLORS.length)],
+        pulse: rand(0,Math.PI*2),
+        pulseSpeed: rand(0.01,0.03)
+      };
+    }
+
+    function init(){
+      const count = Math.min(Math.floor(W*H/9000), 90);
+      particles = Array.from({length: count}, createParticle);
+    }
+    init();
+
+    function draw(){
+      ctx.clearRect(0,0,W,H);
+      for(let i=0;i<particles.length;i++){
+        for(let j=i+1;j<particles.length;j++){
+          const dx=particles[i].x-particles[j].x, dy=particles[i].y-particles[j].y;
+          const dist=Math.sqrt(dx*dx+dy*dy);
+          if(dist<130){
+            ctx.beginPath();
+            ctx.moveTo(particles[i].x,particles[i].y);
+            ctx.lineTo(particles[j].x,particles[j].y);
+            ctx.strokeStyle=`rgba(39,86,212,${(1-dist/130)*0.15})`;
+            ctx.lineWidth=0.7;
+            ctx.stroke();
+          }
+        }
+      }
+      particles.forEach(p=>{
+        p.pulse+=p.pulseSpeed;
+        const r=p.r+Math.sin(p.pulse)*0.4;
+        const a=p.alpha*(0.75+0.25*Math.sin(p.pulse));
+        ctx.beginPath();
+        ctx.arc(p.x,p.y,r,0,Math.PI*2);
+        ctx.fillStyle=p.color+a+')';
+        ctx.fill();
+        p.x+=p.vx; p.y+=p.vy;
+        if(p.x<-10)p.x=W+10; if(p.x>W+10)p.x=-10;
+        if(p.y<-10)p.y=H+10; if(p.y>H+10)p.y=-10;
+      });
+      requestAnimationFrame(draw);
+    }
+    draw();
+
+    document.querySelector('.cover').addEventListener('mousemove',e=>{
+      const rect=canvas.getBoundingClientRect();
+      const mx=e.clientX-rect.left, my=e.clientY-rect.top;
+      particles.forEach(p=>{
+        const dx=mx-p.x, dy=my-p.y;
+        const dist=Math.sqrt(dx*dx+dy*dy);
+        if(dist<110){ p.vx+=dx/dist*0.05; p.vy+=dy/dist*0.05; }
+        const spd=Math.sqrt(p.vx*p.vx+p.vy*p.vy);
+        if(spd>1.4){p.vx=p.vx/spd*1.4; p.vy=p.vy/spd*1.4;}
+      });
+    });
+  </script>
+</body>
+</html>

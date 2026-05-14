@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tarea 6 · Conceptos Generales de Python</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --blue:#1a3fa0; --blue-dark:#0f2870; --blue-light:#2756d4;
+      --red:#c0211b; --red-light:#e02a23;
+      --white:#f8f9ff; --off:#edf0fb; --dark:#060e2a;
+      --py-blue:#3776ab; --py-yellow:#ffd43b;
+      --green:#166534; --orange:#c2410c; --purple:#6b21a8; --teal:#0d7377;
+    }
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+    html{scroll-behavior:smooth;}
+    body{font-family:'DM Sans',sans-serif;background:var(--white);color:var(--blue-dark);overflow-x:hidden;}
+
+    /* ── NAV BACK ──────────────────────────────── */
+    .nav-back{position:fixed;top:1.4rem;left:1.6rem;z-index:100;display:flex;align-items:center;gap:8px;font-size:.72rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.8);text-decoration:none;padding:.5rem 1.1rem .5rem .85rem;border:1px solid rgba(255,255,255,.2);border-radius:100px;background:rgba(15,40,112,.6);backdrop-filter:blur(12px);transition:all .25s ease;animation:fadeDown .7s .3s ease both;}
+    .nav-back:hover{background:rgba(192,33,27,.45);color:#fff;transform:translateX(-3px);}
+    .nav-back:hover svg{transform:translateX(-3px);}
+    .nav-back svg{transition:transform .2s;}
+    @keyframes fadeDown{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+
+    /* ══════════════════════════════════════════
+       HERO — fondo oscuro tipo terminal Python
+       con serpiente de píxeles y snake pattern
+    ═══════════════════════════════════════════ */
+    .hero{position:relative;min-height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#0a0f1e;}
+
+    /* Snake scale pattern */
+    .hero-pattern{
+      position:absolute;inset:0;
+      background-image:
+        radial-gradient(rgba(55,118,171,.12) 1px, transparent 1px),
+        radial-gradient(rgba(255,212,59,.06) 1px, transparent 1px);
+      background-size:28px 28px, 56px 56px;
+      background-position: 0 0, 14px 14px;
+      animation:patternDrift 20s linear infinite;
+      pointer-events:none;z-index:1;
+    }
+    @keyframes patternDrift{from{background-position:0 0,14px 14px}to{background-position:28px 28px,42px 42px}}
+
+    /* Gradient mesh */
+    .hero-mesh{position:absolute;inset:0;background:radial-gradient(ellipse 65% 55% at 30% 40%,rgba(55,118,171,.22) 0%,transparent 60%),radial-gradient(ellipse 50% 50% at 75% 65%,rgba(255,212,59,.08) 0%,transparent 55%),radial-gradient(ellipse 40% 40% at 60% 20%,rgba(107,33,168,.1) 0%,transparent 50%);pointer-events:none;z-index:2;animation:meshPulse 7s ease-in-out infinite alternate;}
+    @keyframes meshPulse{from{opacity:.7}to{opacity:1}}
+
+    #hero-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;}
+
+    /* Terminal cursor blink */
+    .terminal-cursor{position:absolute;width:10px;height:2px;background:var(--py-yellow);bottom:32%;left:50%;transform:translateX(-50%);animation:cursorBlink .9s step-end infinite;z-index:5;pointer-events:none;}
+    @keyframes cursorBlink{0%,100%{opacity:1}50%{opacity:0}}
+
+    /* Python logo floating */
+    .hero-python-logo{position:absolute;top:9%;right:7%;z-index:6;opacity:0;animation:fadeUp 1s 1.5s ease forwards;}
+
+    /* Corner brackets */
+    .hc{position:absolute;width:48px;height:48px;z-index:5;pointer-events:none;opacity:0;animation:fadeDown 1s ease both;}
+    .hc-tl{top:24px;left:36px;border-top:2px solid var(--py-yellow);border-left:2px solid var(--py-yellow);animation-delay:.8s}
+    .hc-tr{top:24px;right:36px;border-top:2px solid var(--py-blue);border-right:2px solid var(--py-blue);animation-delay:1s}
+    .hc-bl{bottom:24px;left:36px;border-bottom:2px solid var(--py-blue);border-left:2px solid var(--py-blue);animation-delay:1.2s}
+    .hc-br{bottom:24px;right:36px;border-bottom:2px solid var(--py-yellow);border-right:2px solid var(--py-yellow);animation-delay:1.4s}
+
+    /* Floating code snippets */
+    .f-code{position:absolute;font-family:'JetBrains Mono',monospace;font-size:.58rem;white-space:nowrap;pointer-events:none;z-index:4;animation:floatCode linear infinite;}
+    @keyframes floatCode{from{transform:translateY(110vh);opacity:0}8%{opacity:1}92%{opacity:1}to{transform:translateY(-10vh);opacity:0}}
+
+    .hero-content{position:relative;z-index:10;text-align:center;padding:2rem;max-width:700px;}
+    .hero-eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:.65rem;font-weight:500;letter-spacing:.3em;text-transform:uppercase;color:var(--py-yellow);margin-bottom:1.4rem;opacity:0;animation:fadeUp .7s .5s ease forwards;}
+    .hero-eyebrow span{display:inline-block;width:22px;height:1.5px;background:var(--py-yellow);}
+
+    .hero-title{font-family:'Syne',sans-serif;font-size:clamp(2.6rem,7vw,5.8rem);font-weight:800;line-height:1.0;letter-spacing:-.03em;color:var(--white);opacity:0;animation:fadeUp .9s .7s ease forwards;}
+    .hero-title .py-y{color:var(--py-yellow);}
+    .hero-title .py-b{color:#5b8fff;}
+    .hero-title .mono{font-family:'JetBrains Mono',monospace;font-size:clamp(1.1rem,2.8vw,2.2rem);font-weight:600;color:rgba(55,118,171,.8);display:block;margin-top:.5rem;letter-spacing:.05em;}
+
+    .hero-desc{font-size:.88rem;font-weight:300;color:rgba(255,255,255,.4);line-height:1.7;margin-top:1.1rem;max-width:420px;margin-left:auto;margin-right:auto;opacity:0;animation:fadeUp .7s 1s ease forwards;}
+    .hero-meta{display:flex;align-items:center;justify-content:center;gap:1.5rem;margin-top:1.8rem;opacity:0;animation:fadeUp .7s 1.2s ease forwards;}
+    .hero-meta-item{font-size:.7rem;color:rgba(255,255,255,.3);letter-spacing:.08em;display:flex;align-items:center;gap:6px;}
+    .hero-meta-item:not(:first-child)::before{content:'';width:4px;height:4px;border-radius:50%;background:var(--py-yellow);}
+    .progress-bar{position:absolute;bottom:0;left:0;height:3px;width:0%;background:linear-gradient(90deg,var(--py-yellow),var(--py-blue));z-index:20;transition:width .1s linear;}
+    .scroll-hint{position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;color:rgba(55,118,171,.4);font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;z-index:10;opacity:0;animation:fadeUp .8s 2s ease forwards;}
+    .scroll-line{width:1px;height:34px;background:linear-gradient(180deg,transparent,rgba(55,118,171,.35));animation:scrollB 1.8s ease-in-out infinite;}
+    @keyframes scrollB{0%,100%{transform:scaleY(1);opacity:.4}50%{transform:scaleY(1.5);opacity:1}}
+
+    /* ══════════════════════════════════════════
+       ARTICLE
+    ═══════════════════════════════════════════ */
+    .article{max-width:840px;margin:0 auto;padding:5rem 2rem 6rem;}
+    .article-intro{font-family:'Syne',sans-serif;font-size:clamp(1rem,2.2vw,1.3rem);font-weight:600;line-height:1.65;color:var(--blue);border-left:3px solid var(--py-yellow);padding-left:1.5rem;margin-bottom:3.5rem;}
+
+    .s-head{display:flex;align-items:center;gap:.9rem;margin:4rem 0 1.2rem;padding-bottom:1rem;border-bottom:1px solid rgba(26,63,160,.1);}
+    .s-num{font-family:'JetBrains Mono',monospace;font-size:.62rem;font-weight:600;letter-spacing:.15em;color:var(--py-yellow);background:rgba(255,212,59,.08);border:1px solid rgba(255,212,59,.25);padding:.28rem .65rem;border-radius:6px;flex-shrink:0;}
+    .s-title{font-family:'Syne',sans-serif;font-size:1.35rem;font-weight:800;color:var(--blue-dark);letter-spacing:-.02em;}
+    .s-title span{color:var(--py-blue);}
+    .article-p{font-size:.92rem;font-weight:300;line-height:1.85;color:#4a5a7a;margin-bottom:1.1rem;}
+    .article-p strong{color:var(--blue-dark);font-weight:600;}
+    .article-p code{font-family:'JetBrains Mono',monospace;font-size:.8rem;background:rgba(55,118,171,.08);color:var(--py-blue);padding:.1rem .4rem;border-radius:4px;}
+
+    /* Tip box */
+    .tip{background:linear-gradient(135deg,rgba(55,118,171,.06),rgba(255,212,59,.04));border:1px solid rgba(55,118,171,.12);border-left:4px solid var(--py-blue);border-radius:12px;padding:1.1rem 1.4rem;margin:1.5rem 0;display:flex;gap:.9rem;align-items:flex-start;}
+    .tip-icon{font-size:1.2rem;flex-shrink:0;}
+    .tip-text{font-size:.86rem;font-weight:300;line-height:1.75;color:#3a4a6a;}
+    .tip-text strong{color:var(--blue-dark);font-weight:600;}
+    .tip-text code{font-family:'JetBrains Mono',monospace;font-size:.78rem;background:rgba(55,118,171,.08);color:var(--py-blue);padding:.1rem .4rem;border-radius:4px;}
+
+    /* Code box */
+    .code-box{background:#0d1b3e;border-radius:12px;overflow:hidden;border:1px solid rgba(55,118,171,.2);margin:1.5rem 0;}
+    .code-top{display:flex;align-items:center;gap:6px;padding:.65rem 1.1rem;background:rgba(255,255,255,.03);border-bottom:1px solid rgba(255,255,255,.05);}
+    .cd{width:9px;height:9px;border-radius:50%;}
+    .cd-r{background:#ff5f57}.cd-y{background:#ffbd2e}.cd-g{background:#28c840}
+    .code-label{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:.58rem;color:rgba(255,255,255,.25);letter-spacing:.1em;}
+    .code-box pre{padding:1.1rem 1.3rem;font-family:'JetBrains Mono',monospace;font-size:.8rem;line-height:1.8;color:#a8c4ff;overflow-x:auto;}
+    .kw{color:#e05252}.fn{color:#5b8fff}.str{color:#52c990}.cm{color:rgba(255,255,255,.22);font-style:italic}.num{color:#ffd43b}.bi{color:#ff9d5c}.ty{color:#c792ea}.op{color:#e05252}
+
+    /* Output box */
+    .output-box{background:#0a2a1a;border-radius:0 0 10px 10px;border:1px solid rgba(40,200,64,.15);border-top:none;padding:.8rem 1.3rem;margin-top:-1.5rem;margin-bottom:1.5rem;}
+    .output-label{font-family:'JetBrains Mono',monospace;font-size:.58rem;color:rgba(40,200,64,.4);letter-spacing:.1em;margin-bottom:.4rem;}
+    .output-box pre{font-family:'JetBrains Mono',monospace;font-size:.78rem;color:#52c990;line-height:1.7;}
+
+    /* Concept cards grid */
+    .concept-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1rem;margin:1.5rem 0;}
+    .concept-card{background:var(--white);border:1px solid rgba(26,63,160,.09);border-radius:12px;padding:1.2rem 1.3rem;border-top:3px solid var(--py-blue);transition:transform .2s,box-shadow .2s;}
+    .concept-card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(26,63,160,.1);}
+    .concept-card.yellow{border-top-color:var(--py-yellow);}
+    .concept-card.red{border-top-color:var(--red);}
+    .concept-card.green{border-top-color:var(--green);}
+    .concept-card.purple{border-top-color:var(--purple);}
+    .concept-card.orange{border-top-color:var(--orange);}
+    .cc-icon{font-size:1.4rem;margin-bottom:.5rem;}
+    .cc-name{font-family:'Syne',sans-serif;font-size:.95rem;font-weight:700;color:var(--blue-dark);margin-bottom:.3rem;}
+    .concept-card.yellow .cc-name{color:#92720a;}
+    .concept-card.red .cc-name{color:var(--red);}
+    .concept-card.green .cc-name{color:var(--green);}
+    .concept-card.purple .cc-name{color:var(--purple);}
+    .concept-card.orange .cc-name{color:var(--orange);}
+    .cc-desc{font-size:.8rem;font-weight:300;line-height:1.65;color:#5a6a8a;}
+    .cc-code{font-family:'JetBrains Mono',monospace;font-size:.66rem;color:rgba(55,118,171,.5);display:block;margin-top:.5rem;}
+
+    /* Data types visual table */
+    .types-table{width:100%;border-collapse:collapse;border-radius:12px;overflow:hidden;margin:1.5rem 0;box-shadow:0 4px 20px rgba(26,63,160,.07);}
+    .types-table thead{background:var(--blue-dark);color:white;}
+    .types-table th{padding:.85rem 1.1rem;font-family:'Syne',sans-serif;font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;text-align:left;}
+    .types-table th:first-child{border-left:3px solid var(--py-yellow);}
+    .types-table td{padding:.8rem 1.1rem;border-bottom:1px solid rgba(26,63,160,.07);font-size:.84rem;font-weight:300;color:#3a4a6a;line-height:1.5;}
+    .types-table tr:nth-child(even) td{background:var(--off);}
+    .types-table tr:last-child td{border-bottom:none;}
+    .types-table td:first-child{font-family:'JetBrains Mono',monospace;font-size:.78rem;font-weight:600;color:var(--py-blue);}
+    .types-table td:nth-child(3){font-family:'JetBrains Mono',monospace;font-size:.75rem;color:#52c990;background:rgba(13,27,62,.03);}
+
+    /* Steps */
+    .steps{display:flex;flex-direction:column;gap:1.2rem;margin:1.5rem 0;}
+    .step{display:flex;gap:1.2rem;align-items:flex-start;}
+    .step-num{width:36px;height:36px;border-radius:10px;background:var(--blue-dark);color:white;font-family:'Syne',sans-serif;font-size:.9rem;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+    .step-title{font-family:'Syne',sans-serif;font-size:.95rem;font-weight:700;color:var(--blue-dark);margin-bottom:.3rem;}
+    .step-text{font-size:.85rem;font-weight:300;line-height:1.7;color:#5a6a8a;}
+    .step-text code{font-family:'JetBrains Mono',monospace;font-size:.78rem;background:rgba(55,118,171,.08);color:var(--py-blue);padding:.1rem .4rem;border-radius:4px;}
+
+    /* Comparison: Python vs others */
+    .compare{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1.5rem 0;}
+    @media(max-width:580px){.compare{grid-template-columns:1fr;}}
+    .compare-box{border-radius:12px;overflow:hidden;border:1px solid rgba(26,63,160,.09);}
+    .compare-head{padding:.65rem 1rem;font-size:.65rem;font-weight:600;letter-spacing:.15em;text-transform:uppercase;}
+    .ch-py{background:rgba(55,118,171,.1);color:var(--py-blue);}
+    .ch-other{background:rgba(192,33,27,.07);color:var(--red);}
+    .compare-box .code-box{margin:0;border-radius:0;border:none;border-top:1px solid rgba(255,255,255,.04);}
+
+    /* Quiz */
+    .quiz-box{background:var(--blue-dark);border-radius:16px;padding:2rem;margin:2.5rem 0;}
+    .quiz-title{font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;color:var(--white);margin-bottom:1rem;}
+    .quiz-q{font-size:.88rem;font-weight:300;color:rgba(255,255,255,.7);margin-bottom:1rem;line-height:1.6;}
+    .quiz-options{display:flex;flex-direction:column;gap:.6rem;}
+    .quiz-opt{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:.7rem 1rem;font-family:'JetBrains Mono',monospace;font-size:.8rem;color:rgba(255,255,255,.7);cursor:pointer;transition:all .2s;text-align:left;}
+    .quiz-opt:hover{background:rgba(55,118,171,.25);border-color:rgba(55,118,171,.5);color:white;}
+    .quiz-opt.correct{background:rgba(26,122,74,.25);border-color:rgba(26,122,74,.5);color:#52c990;}
+    .quiz-opt.wrong{background:rgba(192,33,27,.2);border-color:rgba(192,33,27,.4);color:#e05252;}
+    .quiz-fb{margin-top:.8rem;font-size:.8rem;color:rgba(255,255,255,.5);display:none;}
+    .quiz-fb.show{display:block;}
+
+    .divider{height:1px;background:linear-gradient(90deg,transparent,rgba(26,63,160,.15),transparent);margin:3rem 0;}
+    .btn-back{display:inline-flex;align-items:center;gap:8px;font-size:.78rem;font-weight:500;letter-spacing:.08em;color:var(--white);background:var(--py-blue);padding:.7rem 1.5rem;border-radius:10px;text-decoration:none;transition:background .2s,transform .15s;margin-top:2rem;}
+    .btn-back:hover{background:var(--red);transform:translateX(-3px);}
+    footer{background:var(--blue-dark);color:rgba(255,255,255,.35);text-align:center;padding:2rem;font-size:.72rem;letter-spacing:.1em;}
+    footer span{color:var(--py-yellow);}
+
+    .quiz-progress{display:flex;gap:.4rem;margin-bottom:1.2rem;}
+    .quiz-dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.15);}
+    .quiz-dot.active{background:var(--py-yellow);}
+    .quiz-dot.answered{background:#52c990;}
+    .quiz-feedback{margin-top:.8rem;font-size:.8rem;color:rgba(255,255,255,.5);display:none;line-height:1.5;}
+    .quiz-feedback.show{display:block;}
+    .quiz-next{margin-top:1rem;background:var(--py-blue);border:none;border-radius:8px;padding:.7rem 1.4rem;font-family:'JetBrains Mono',monospace;font-size:.8rem;color:white;cursor:pointer;transition:all .2s ease;}
+    .quiz-next:hover{background:var(--red);}
+
+  </style>
+</head>
+<body>
+
+<!-- NAV BACK -->
+<a href="index.html" class="nav-back">
+  <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M9 2L4 7l5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  Volver al Portafolio
+</a>
+
+<!-- ══════════ HERO ══════════ -->
+<section class="hero">
+  <div class="hero-pattern"></div>
+  <div class="hero-mesh"></div>
+  <canvas id="hero-canvas"></canvas>
+  <div class="terminal-cursor"></div>
+  <div id="float-codes"></div>
+
+  <!-- Python logo -->
+  <div class="hero-python-logo">
+    <svg width="70" height="70" viewBox="0 0 110 110" xmlns="http://www.w3.org/2000/svg" opacity=".9">
+      <defs>
+        <linearGradient id="pyBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#387EB8"/>
+          <stop offset="100%" stop-color="#366994"/>
+        </linearGradient>
+        <linearGradient id="pyYellow" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#FFE052"/>
+          <stop offset="100%" stop-color="#FFC331"/>
+        </linearGradient>
+      </defs>
+      <path d="M54.9 5C40.8 5 41.7 11.2 41.7 11.2l0.1 6.4h13.5v1.9H28.7c0 0-9.1 -1-9.1 14 0 15 8.3 14.5 8.3 14.5h5v-7c0 0-0.3-8.3 8.2-8.3h14.1c0 0 7.9 0.1 7.9-7.7V13.8C63.1 13.8 69 5 54.9 5z M47.1 9.7c1.4 0 2.6 1.2 2.6 2.6s-1.2 2.6-2.6 2.6-2.6-1.2-2.6-2.6 1.2-2.6 2.6-2.6z" fill="url(#pyBlue)"/>
+      <path d="M55.1 105C69.2 105 68.3 98.8 68.3 98.8l-0.1-6.4H54.7v-1.9h36.6c0 0 9.1 1 9.1-14 0-15-8.3-14.5-8.3-14.5h-5v7c0 0 0.3 8.3-8.2 8.3H64.8c0 0-7.9-0.1-7.9 7.7v12.4C56.9 96.2 51 105 55.1 105z M62.9 100.3c-1.4 0-2.6-1.2-2.6-2.6s1.2-2.6 2.6-2.6 2.6 1.2 2.6 2.6-1.2 2.6-2.6 2.6z" fill="url(#pyYellow)"/>
+    </svg>
+  </div>
+
+  <div class="hc hc-tl"></div><div class="hc hc-tr"></div>
+  <div class="hc hc-bl"></div><div class="hc hc-br"></div>
+
+  <div class="hero-content">
+    <p class="hero-eyebrow"><span></span>Tarea 06 · Cultura Digital 2<span></span></p>
+    <h1 class="hero-title">
+      <span class="py-y">Python</span><br/>
+      <span class="py-b">Conceptos</span> Generales
+      <span class="mono">&gt;&gt;&gt; import knowledge</span>
+    </h1>
+    <p class="hero-desc">Desde cero hasta los fundamentos. Variables, tipos de datos, estructuras, funciones y más — todo explicado de forma práctica.</p>
+    <div class="hero-meta">
+      <span class="hero-meta-item">Cultura Digital 2</span>
+      <span class="hero-meta-item">Héctor Gómez</span>
+      <span class="hero-meta-item">2° Semestre IA</span>
+    </div>
+  </div>
+  <div class="scroll-hint"><span>Comenzar</span><div class="scroll-line"></div></div>
+  <div class="progress-bar" id="progress-bar"></div>
+</section>
+
+<!-- ══════════ ARTICLE ══════════ -->
+<article class="article">
+
+  <p class="article-intro">Python es el lenguaje de programación más popular del mundo y el favorito de la Inteligencia Artificial. Su sintaxis limpia, su legibilidad y su enorme comunidad lo hacen ideal tanto para principiantes como para expertos. Esta guía cubre todos los conceptos que necesitas conocer.</p>
+
+  <!-- ─── 01 ¿QUÉ ES PYTHON? ───────── -->
+  <div class="s-head"><span class="s-num">01</span><h2 class="s-title">¿Qué <span>es</span> Python?</h2></div>
+
+  <p class="article-p">Python es un lenguaje de programación de <strong>alto nivel, interpretado y de propósito general</strong>. Fue creado por <strong>Guido van Rossum</strong> en 1991 y su nombre no viene de la serpiente, sino del programa de comedia británico <em>Monty Python's Flying Circus</em>.</p>
+
+  <div class="concept-grid">
+    <div class="concept-card yellow">
+      <div class="cc-icon">🐍</div>
+      <p class="cc-name">Interpretado</p>
+      <p class="cc-desc">Python ejecuta el código línea por línea en tiempo real, sin necesidad de compilar antes.</p>
+    </div>
+    <div class="concept-card">
+      <div class="cc-icon">📖</div>
+      <p class="cc-name">Legible</p>
+      <p class="cc-desc">Su sintaxis es tan clara que parece inglés. Usa indentación en lugar de llaves para organizar el código.</p>
+    </div>
+    <div class="concept-card green">
+      <div class="cc-icon">🌐</div>
+      <p class="cc-name">Multiplataforma</p>
+      <p class="cc-desc">Funciona igual en Windows, macOS y Linux sin cambiar ninguna línea de código.</p>
+    </div>
+    <div class="concept-card purple">
+      <div class="cc-icon">📦</div>
+      <p class="cc-name">Gran ecosistema</p>
+      <p class="cc-desc">Más de 400,000 paquetes disponibles en PyPI para IA, web, ciencia de datos, automatización y más.</p>
+    </div>
+  </div>
+
+  <div class="tip"><div class="tip-icon">💡</div><div class="tip-text">Python se llama lenguaje de <strong>"alto nivel"</strong> porque está muy alejado del lenguaje máquina (0s y 1s) y muy cerca del lenguaje humano. Escribes ideas, no instrucciones de procesador.</div></div>
+
+  <!-- ─── 02 INSTALACIÓN Y PRIMER PROGRAMA ── -->
+  <div class="s-head"><span class="s-num">02</span><h2 class="s-title">Tu Primer <span>Programa</span></h2></div>
+  <p class="article-p">Antes de programar, descarga Python desde <strong>python.org</strong>. Una vez instalado, abre la terminal y escribe <code>python</code> para acceder al intérprete interactivo, o crea un archivo <code>.py</code> y ejecútalo con <code>python archivo.py</code>.</p>
+
+  <div class="code-box">
+    <div class="code-top"><div class="cd cd-r"></div><div class="cd cd-y"></div><div class="cd cd-g"></div><span class="code-label">hola.py · Primer programa</span></div>
+    <pre><span class="cm"># Mi primer programa en Python</span>
+<span class="cm"># El símbolo # es para comentarios — Python los ignora</span>
+
+<span class="bi">print</span>(<span class="str">"¡Hola, mundo!"</span>)
+<span class="bi">print</span>(<span class="str">"Soy Héctor — estudiante de IA"</span>)
+<span class="bi">print</span>(<span class="str">"Python es increíble 🐍"</span>)</pre>
+  </div>
+  <div class="output-box">
+    <p class="output-label">▶ Output:</p>
+    <pre>¡Hola, mundo!
+Soy Héctor — estudiante de IA
+Python es increíble 🐍</pre>
+  </div>
+
+  <!-- ─── 03 VARIABLES ───────────────── -->
+  <div class="s-head"><span class="s-num">03</span><h2 class="s-title"><span>Variables</span> · Guardar información</h2></div>
+  <p class="article-p">Una <strong>variable</strong> es un espacio en la memoria donde guardas un valor. En Python no necesitas declarar el tipo — Python lo detecta automáticamente. Se crean con el signo <code>=</code>.</p>
+
+  <div class="tip"><div class="tip-icon">⚠️</div><div class="tip-text"><strong>Reglas de nombres:</strong> solo letras, números y guión bajo. No pueden empezar con número. No uses espacios ni caracteres especiales. Python distingue <code>Nombre</code> de <code>nombre</code> (mayúsculas importan).</div></div>
+
+  <div class="code-box">
+    <div class="code-top"><div class="cd cd-r"></div><div class="cd cd-y"></div><div class="cd cd-g"></div><span class="code-label">variables.py</span></div>
+    <pre><span class="cm"># Crear variables es así de sencillo</span>
+nombre    = <span class="str">"Héctor"</span>         <span class="cm"># texto (str)</span>
+edad      = <span class="num">17</span>               <span class="cm"># número entero (int)</span>
+promedio  = <span class="num">9.5</span>              <span class="cm"># número decimal (float)</span>
+activo    = <span class="kw">True</span>             <span class="cm"># booleano (bool)</span>
+
+<span class="cm"># Mostrar variables en pantalla</span>
+<span class="bi">print</span>(nombre)          <span class="cm"># Héctor</span>
+<span class="bi">print</span>(edad)            <span class="cm"># 17</span>
+
+<span class="cm"># Actualizar una variable</span>
+edad = edad + <span class="num">1</span>
+<span class="bi">print</span>(edad)            <span class="cm"># 18</span>
+
+<span class="cm"># f-strings: la forma más moderna de combinar texto y variables</span>
+<span class="bi">print</span>(<span class="str">f"Hola, soy {nombre} y tengo {edad} años"</span>)</pre>
+  </div>
+  <div class="output-box">
+    <p class="output-label">▶ Output:</p>
+    <pre>Héctor
+17
+18
+Hola, soy Héctor y tengo 18 años</pre>
+  </div>
+
+  <!-- ─── 04 TIPOS DE DATOS ──────────── -->
+  <div class="s-head"><span class="s-num">04</span><h2 class="s-title">Tipos de <span>Datos</span></h2></div>
+  <p class="article-p">Python maneja varios tipos de datos. Conocerlos te ayuda a saber qué puedes hacer con cada variable y cómo operan entre sí.</p>
+
+  <table class="types-table">
+    <thead>
+      <tr><th>Tipo</th><th>¿Qué guarda?</th><th>Ejemplo</th><th>Función</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>int</td><td>Números enteros sin decimales</td><td>edad = 17</td><td>Conteos, índices, edades</td></tr>
+      <tr><td>float</td><td>Números con decimales</td><td>nota = 9.5</td><td>Cálculos, promedios, precios</td></tr>
+      <tr><td>str</td><td>Texto (cadena de caracteres)</td><td>nombre = "Héctor"</td><td>Nombres, mensajes, rutas</td></tr>
+      <tr><td>bool</td><td>Verdadero o Falso</td><td>activo = True</td><td>Condiciones, banderas</td></tr>
+      <tr><td>list</td><td>Colección ordenada y modificable</td><td>[1, 2, 3]</td><td>Listas de elementos</td></tr>
+      <tr><td>tuple</td><td>Colección ordenada e inmutable</td><td>(10, 20, 30)</td><td>Coordenadas, datos fijos</td></tr>
+      <tr><td>dict</td><td>Pares clave: valor</td><td>{"nombre": "Héctor"}</td><td>Registros, configuraciones</td></tr>
+      <tr><td>set</td><td>Colección sin duplicados</td><td>{1, 2, 3}</td><td>Conjuntos únicos</td></tr>
+      <tr><td>None</td><td>Ausencia de valor</td><td>resultado = None</td><td>Variables vacías, retornos vacíos</td></tr>
+    </tbody>
+  </table>
+
+  <div class="code-box">
+    <div class="code-top"><div class="cd cd-r"></div><div class="cd cd-y"></div><div class="cd cd-g"></div><span class="code-label">tipos.py · Verificar tipos</span></div>
+    <pre><span class="cm"># Puedes verificar el tipo de cualquier variable con type()</span>
+x = <span class="num">42</span>
+y = <span class="num">3.14</span>
+z = <span class="str">"Python"</span>
+w = <span class="kw">True</span>
+
+<span class="bi">print</span>(<span class="bi">type</span>(x))    <span class="cm"># &lt;class 'int'&gt;</span>
+<span class="bi">print</span>(<span class="bi">type</span>(y))    <span class="cm"># &lt;class 'float'&gt;</span>
+<span class="bi">print</span>(<span class="bi">type</span>(z))    <span class="cm"># &lt;class 'str'&gt;</span>
+<span class="bi">print</span>(<span class="bi">type</span>(w))    <span class="cm"># &lt;class 'bool'&gt;</span>
+
+<span class="cm"># Convertir entre tipos (casting)</span>
+numero = <span class="bi">int</span>(<span class="str">"25"</span>)      <span class="cm"># str → int</span>
+texto  = <span class="bi">str</span>(<span class="num">100</span>)       <span class="cm"># int → str</span>
+decimal= <span class="bi">float</span>(<span class="num">5</span>)        <span class="cm"># int → float</span></pre>
+  </div>
+
+  <!-- ─── 05 OPERADORES ──────────────── -->
+  <div class="s-head"><span class="s-num">05</span><h2 class="s-title"><span>Operadores</span></h2></div>
+  <p class="article-p">Los operadores te permiten realizar operaciones entre valores. Python los agrupa en aritméticos, de comparación y lógicos.</p>
+
+  <div class="code-box">
+    <div class="code-top"><div class="cd cd-r"></div><div class="cd cd-y"></div><div class="cd cd-g"></div><span class="code-label">operadores.py</span></div>
+    <pre><span class="cm"># ── ARITMÉTICOS ────────────────────────</span>
+<span class="bi">print</span>(<span class="num">10</span> + <span class="num">3</span>)    <span class="cm"># 13  → suma</span>
+<span class="bi">print</span>(<span class="num">10</span> - <span class="num">3</span>)    <span class="cm"># 7   → resta</span>
+<span class="bi">print</span>(<span class="num">10</span> * <span class="num">3</span>)    <span class="cm"># 30  → multiplicación</span>
+<span class="bi">print</span>(<span class="num">10</span> / <span class="num">3</span>)    <span class="cm"># 3.33→ división</span>
+<span class="bi">print</span>(<span class="num">10</span> // <span class="num">3</span>)   <span class="cm"># 3   → división entera</span>
+<span class="bi">print</span>(<span class="num">10</span> % <span class="num">3</span>)    <span class="cm"># 1   → módulo (residuo)</span>
+<span class="bi">print</span>(<span class="num">2</span> ** <span class="num">8</span>)    <span class="cm"># 256 → potencia</span>
+
+<span class="cm"># ── COMPARACIÓN (devuelven True/False) ─</span>
+<span class="bi">print</span>(<span class="num">5</span> == <span class="num">5</span>)    <span class="cm"># True  → igual a</span>
+<span class="bi">print</span>(<span class="num">5</span> != <span class="num">3</span>)    <span class="cm"># True  → diferente de</span>
+<span class="bi">print</span>(<span class="num">10</span> > <span class="num">5</span>)    <span class="cm"># True  → mayor que</span>
+<span class="bi">print</span>(<span class="num">3</span> <= <span class="num">3</span>)    <span class="cm"># True  → menor o igual</span>
+
+<span class="cm"># ── LÓGICOS ────────────────────────────</span>
+<span class="bi">print</span>(<span class="kw">True</span> <span class="kw">and</span> <span class="kw">False</span>)  <span class="cm"># False → ambos deben ser True</span>
+<span class="bi">print</span>(<span class="kw">True</span> <span class="kw">or</span>  <span class="kw">False</span>)  <span class="cm"># True  → al menos uno True</span>
+<span class="bi">print</span>(<span class="kw">not</span> <span class="kw">True</span>)        <span class="cm"># False → invierte el valor</span></pre>
+  </div>
+
+  <!-- ─── 06 CONDICIONALES ──────────── -->
+  <div class="s-head"><span class="s-num">06</span><h2 class="s-title">Condicionales <span>if / elif / else</span></h2></div>
+  <p class="article-p">Los condicionales permiten que tu programa tome <strong>decisiones</strong>. Ejecutan un bloque de código solo si se cumple una condición. En Python, la <strong>indentación</strong> (4 espacios) define qué código pertenece al bloque.</p>
+
+  <div class="code-box">
+    <div class="code-top"><div class="cd cd-r"></div><div class="cd cd-y"></div><div class="cd cd-g"></div><span class="code-label">condicionales.py</span></div>
+    <pre><span class="cm"># Evaluar calificación</span>
+calificacion = <span class="num">8.5</span>
+
+<span class="kw">if</span> calificacion >= <span class="num">9.0</span>:
+    <span class="bi">print</span>(<span class="str">"🏆 Excelente — Felicidades"</span>)
+
+<span class="kw">elif</span> calificacion >= <span class="num">7.0</span>:
+    <span class="bi">print</span>(<span class="str">"✅ Aprobado — Buen trabajo"</span>)
+
+<span class="kw">elif</span> calificacion >= <span class="num">6.0</span>:
+    <span class="bi">print</span>(<span class="str">"⚠️  Apenas aprobado — Estudia más"</span>)
+
+<span class="kw">else</span>:
+    <span class="bi">print</span>(<span class="str">"❌ Reprobado — Intenta de nuevo"</span>)
+
+<span class="cm"># Output: ✅ Aprobado — Buen trabajo</span>
+
+<span class="cm"># Condicional en una línea (ternario)</span>
+estado = <span class="str">"mayor"</span> <span class="kw">if</span> calificacion >= <span class="num">7</span> <span class="kw">else</span> <span class="str">"menor"</span>
+<span class="bi">print</span>(estado)  <span class="cm"># mayor</span></pre>
+  </div>
+
+  <!-- ─── 07 BUCLES ─────────────────── -->
+  <div class="s-head"><span class="s-num">07</span><h2 class="s-title">Bucles <span>for / while</span></h2></div>
+  <p class="article-p">Los bucles <strong>repiten</strong> un bloque de código varias veces. <code>for</code> itera sobre una secuencia de elementos. <code>while</code> repite mientras una condición sea verdadera.</p>
+
+  <div class="code-box">
+    <div class="code-top"><div class="cd cd-r"></div><div class="cd cd-y"></div><div class="cd cd-g"></div><span class="code-label">bucles.py</span></div>
+    <pre><span class="cm"># ── BUCLE FOR ───────────────────────────</span>
+materias = [<span class="str">"Python"</span>, <span class="str">"HTML"</span>, <span class="str">"CSS"</span>, <span class="str">"IA"</span>]
+
+<span class="kw">for</span> materia <span class="kw">in</span> materias:
+    <span class="bi">print</span>(<span class="str">f"📚 Materia: {materia}"</span>)
+
+<span class="cm"># FOR con range() — genera números</span>
+<span class="kw">for</span> i <span class="kw">in</span> <span class="bi">range</span>(<span class="num">1</span>, <span class="num">6</span>):
+    <span class="bi">print</span>(<span class="str">f"Tarea {i}"</span>)  <span class="cm"># Tarea 1, 2, 3, 4, 5</span>
+
+<span class="cm"># ── BUCLE WHILE ─────────────────────────</span>
+contador = <span class="num">0</span>
+<span class="kw">while</span> contador < <span class="num">3</span>:
+    <span class="bi">print</span>(<span class="str">f"Vuelta {contador}"</span>)
+    contador += <span class="num">1</span>   <span class="cm"># equivale a: contador = contador + 1</span>
+
+<span class="cm"># break → sale del bucle antes de terminar</span>
+<span class="cm"># continue → salta al siguiente ciclo</span>
+<span class="kw">for</span> n <span class="kw">in</span> <span class="bi">range</span>(<span class="num">10</span>):
+    <span class="kw">if</span> n == <span class="num">5</span>: <span class="kw">break</span>      <span class="cm"># se detiene al llegar a 5</span>
+    <span class="kw">if</span> n % <span class="num">2</span> == <span class="num">0</span>: <span class="kw">continue</span> <span class="cm"># salta los pares</span>
+    <span class="bi">print</span>(n)                <span class="cm"># imprime 1, 3</span></pre>
+  </div>
+
+  <!-- ─── 08 LISTAS ─────────────────── -->
+  <div class="s-head"><span class="s-num">08</span><h2 class="s-title"><span>Listas</span> · Colecciones de datos</h2></div>
+  <p class="article-p">Las listas son la estructura de datos más usada en Python. Guardan <strong>múltiples valores en un solo lugar</strong>, en orden, y se pueden modificar. Los índices empiezan en 0.</p>
+
+  <div class="code-box">
+    <div class="code-top"><div class="cd cd-r"></div><div class="cd cd-y"></div><div class="cd cd-g"></div><span class="code-label">listas.py</span></div>
+    <pre><span class="cm"># Crear una lista</span>
+notas = [<span class="num">9.5</span>, <span class="num">8.0</span>, <span class="num">10.0</span>, <span class="num">7.5</span>, <span class="num">9.0</span>]
+
+<span class="cm"># Acceder por índice (empieza en 0)</span>
+<span class="bi">print</span>(notas[<span class="num">0</span>])    <span class="cm"># 9.5  (primera)</span>
+<span class="bi">print</span>(notas[-<span class="num">1</span>])   <span class="cm"># 9.0  (última)</span>
+
+<span class="cm"># Operaciones principales</span>
+notas.append(<span class="num">8.5</span>)        <span class="cm"># agrega al final</span>
+notas.insert(<span class="num">0</span>, <span class="num">10.0</span>)   <span class="cm"># inserta en posición 0</span>
+notas.remove(<span class="num">7.5</span>)       <span class="cm"># elimina el valor 7.5</span>
+notas.sort()              <span class="cm"># ordena de menor a mayor</span>
+notas.reverse()           <span class="cm"># invierte el orden</span>
+
+<span class="bi">print</span>(<span class="bi">len</span>(notas))        <span class="cm"># cantidad de elementos</span>
+<span class="bi">print</span>(<span class="bi">sum</span>(notas))        <span class="cm"># suma total</span>
+<span class="bi">print</span>(<span class="bi">max</span>(notas))        <span class="cm"># valor máximo</span>
+<span class="bi">print</span>(<span class="bi">min</span>(notas))        <span class="cm"># valor mínimo</span>
+
+<span class="cm"># Slicing: obtener una porción</span>
+<span class="bi">print</span>(notas[<span class="num">1</span>:<span class="num">4</span>])   <span class="cm"># elementos del índice 1 al 3</span></pre>
+  </div>
+
+  <!-- ─── 09 DICCIONARIOS ───────────── -->
+  <div class="s-head"><span class="s-num">09</span><h2 class="s-title"><span>Diccionarios</span> · Pares clave-valor</h2></div>
+  <p class="article-p">Los diccionarios guardan información en pares <strong>clave: valor</strong>, como una ficha de datos. Son perfectos para representar objetos del mundo real.</p>
+
+  <div class="code-box">
+    <div class="code-top"><div class="cd cd-r"></div><div class="cd cd-y"></div><div class="cd cd-g"></div><span class="code-label">diccionarios.py</span></div>
+    <pre><span class="cm"># Crear un diccionario</span>
+estudiante = {
+    <span class="str">"nombre"</span>:   <span class="str">"Héctor Gómez"</span>,
+    <span class="str">"edad"</span>:     <span class="num">17</span>,
+    <span class="str">"semestre"</span>: <span class="num">2</span>,
+    <span class="str">"carrera"</span>:  <span class="str">"Inteligencia Artificial"</span>,
+    <span class="str">"activo"</span>:   <span class="kw">True</span>
+}
+
+<span class="cm"># Acceder a un valor por su clave</span>
+<span class="bi">print</span>(estudiante[<span class="str">"nombre"</span>])     <span class="cm"># Héctor Gómez</span>
+<span class="bi">print</span>(estudiante.get(<span class="str">"edad"</span>))   <span class="cm"># 17 (más seguro)</span>
+
+<span class="cm"># Agregar y modificar</span>
+estudiante[<span class="str">"promedio"</span>] = <span class="num">9.2</span>   <span class="cm"># agrega nueva clave</span>
+estudiante[<span class="str">"edad"</span>] = <span class="num">18</span>         <span class="cm"># modifica valor</span>
+
+<span class="cm"># Recorrer un diccionario</span>
+<span class="kw">for</span> clave, valor <span class="kw">in</span> estudiante.items():
+    <span class="bi">print</span>(<span class="str">f"{clave}: {valor}"</span>)</pre>
+  </div>
+
+  <!-- ─── 10 FUNCIONES ─────────────── -->
+  <div class="s-head"><span class="s-num">10</span><h2 class="s-title"><span>Funciones</span> · Código reutilizable</h2></div>
+  <p class="article-p">Una función es un bloque de código con nombre que puedes <strong>llamar cuando lo necesites</strong>. Evitan repetir código y hacen los programas más organizados. Se definen con <code>def</code>.</p>
+
+  <div class="code-box">
+    <div class="code-top"><div class="cd cd-r"></div><div class="cd cd-y"></div><div class="cd cd-g"></div><span class="code-label">funciones.py</span></div>
+    <pre><span class="cm"># Función básica sin parámetros</span>
+<span class="kw">def</span> <span class="fn">saludar</span>():
+    <span class="bi">print</span>(<span class="str">"¡Hola desde una función!"</span>)
+
+saludar()   <span class="cm"># llamar la función</span>
+
+<span class="cm"># Función con parámetros</span>
+<span class="kw">def</span> <span class="fn">presentar</span>(nombre, semestre):
+    <span class="bi">print</span>(<span class="str">f"Soy {nombre}, semestre {semestre}"</span>)
+
+<span class="fn">presentar</span>(<span class="str">"Héctor"</span>, <span class="num">2</span>)
+
+<span class="cm"># Función con valor de retorno (return)</span>
+<span class="kw">def</span> <span class="fn">calcular_promedio</span>(notas):
+    total = <span class="bi">sum</span>(notas)
+    promedio = total / <span class="bi">len</span>(notas)
+    <span class="kw">return</span> <span class="bi">round</span>(promedio, <span class="num">2</span>)
+
+mis_notas = [<span class="num">9.0</span>, <span class="num">8.5</span>, <span class="num">10.0</span>, <span class="num">7.5</span>]
+resultado = <span class="fn">calcular_promedio</span>(mis_notas)
+<span class="bi">print</span>(<span class="str">f"Tu promedio es: {resultado}"</span>)  <span class="cm"># 8.75</span>
+
+<span class="cm"># Función con parámetros por defecto</span>
+<span class="kw">def</span> <span class="fn">potencia</span>(base, exponente=<span class="num">2</span>):
+    <span class="kw">return</span> base ** exponente
+
+<span class="bi">print</span>(<span class="fn">potencia</span>(<span class="num">4</span>))      <span class="cm"># 16  (usa exponente=2)</span>
+<span class="bi">print</span>(<span class="fn">potencia</span>(<span class="num">2</span>, <span class="num">10</span>)) <span class="cm"># 1024</span></pre>
+  </div>
+
+  <!-- ─── 11 CLASES Y POO ───────────── -->
+  <div class="s-head"><span class="s-num">11</span><h2 class="s-title">Clases y <span>POO</span> · Programación Orientada a Objetos</h2></div>
+  <p class="article-p">La POO organiza el código en <strong>objetos</strong> que tienen atributos (datos) y métodos (funciones). Una <strong>clase</strong> es el molde, y los <strong>objetos</strong> son las instancias creadas a partir de ese molde.</p>
+
+  <div class="code-box">
+    <div class="code-top"><div class="cd cd-r"></div><div class="cd cd-y"></div><div class="cd cd-g"></div><span class="code-label">clases.py</span></div>
+    <pre><span class="cm"># Definir una clase</span>
+<span class="kw">class</span> <span class="ty">Estudiante</span>:
+
+    <span class="cm"># __init__ es el constructor (se ejecuta al crear el objeto)</span>
+    <span class="kw">def</span> <span class="fn">__init__</span>(<span class="kw">self</span>, nombre, semestre):
+        <span class="kw">self</span>.nombre   = nombre
+        <span class="kw">self</span>.semestre = semestre
+        <span class="kw">self</span>.notas    = []
+
+    <span class="cm"># Método para agregar notas</span>
+    <span class="kw">def</span> <span class="fn">agregar_nota</span>(<span class="kw">self</span>, nota):
+        <span class="kw">self</span>.notas.append(nota)
+
+    <span class="cm"># Método para calcular promedio</span>
+    <span class="kw">def</span> <span class="fn">promedio</span>(<span class="kw">self</span>):
+        <span class="kw">return</span> <span class="bi">sum</span>(<span class="kw">self</span>.notas) / <span class="bi">len</span>(<span class="kw">self</span>.notas)
+
+    <span class="cm"># Representación en texto del objeto</span>
+    <span class="kw">def</span> <span class="fn">__str__</span>(<span class="kw">self</span>):
+        <span class="kw">return</span> <span class="str">f"{self.nombre} · S{self.semestre}"</span>
+
+<span class="cm"># Crear objetos (instancias de la clase)</span>
+hector = <span class="ty">Estudiante</span>(<span class="str">"Héctor"</span>, <span class="num">2</span>)
+hector.<span class="fn">agregar_nota</span>(<span class="num">9.5</span>)
+hector.<span class="fn">agregar_nota</span>(<span class="num">8.0</span>)
+hector.<span class="fn">agregar_nota</span>(<span class="num">10.0</span>)
+
+<span class="bi">print</span>(hector)                    <span class="cm"># Héctor · S2</span>
+<span class="bi">print</span>(hector.<span class="fn">promedio</span>())         <span class="cm"># 9.17</span></pre>
+  </div>
+
+  <!-- ─── 12 MÓDULOS ───────────────── -->
+  <div class="s-head"><span class="s-num">12</span><h2 class="s-title"><span>Módulos</span> e Importaciones</h2></div>
+  <p class="article-p">Python tiene miles de módulos listos para usar. Con <code>import</code> traes funcionalidades extra a tu programa sin tener que programarlas desde cero.</p>
+
+  <div class="code-box">
+    <div class="code-top"><div class="cd cd-r"></div><div class="cd cd-y"></div><div class="cd cd-g"></div><span class="code-label">modulos.py · Módulos esenciales</span></div>
+    <pre><span class="cm"># MATH — operaciones matemáticas avanzadas</span>
+<span class="kw">import</span> math
+<span class="bi">print</span>(math.sqrt(<span class="num">16</span>))      <span class="cm"># 4.0  → raíz cuadrada</span>
+<span class="bi">print</span>(math.pi)             <span class="cm"># 3.14159... → Pi</span>
+<span class="bi">print</span>(math.floor(<span class="num">7.8</span>))    <span class="cm"># 7    → redondeo hacia abajo</span>
+
+<span class="cm"># RANDOM — números y elecciones aleatorias</span>
+<span class="kw">import</span> random
+<span class="bi">print</span>(random.randint(<span class="num">1</span>, <span class="num">10</span>))       <span class="cm"># número entre 1 y 10</span>
+<span class="bi">print</span>(random.choice([<span class="str">"a"</span>,<span class="str">"b"</span>,<span class="str">"c"</span>])) <span class="cm"># elige uno al azar</span>
+
+<span class="cm"># DATETIME — fechas y tiempo</span>
+<span class="kw">from</span> datetime <span class="kw">import</span> datetime
+hoy = datetime.now()
+<span class="bi">print</span>(hoy.strftime(<span class="str">"%d/%m/%Y"</span>))    <span class="cm"># 10/05/2025</span>
+
+<span class="cm"># OS — sistema de archivos</span>
+<span class="kw">import</span> os
+<span class="bi">print</span>(os.getcwd())   <span class="cm"># carpeta actual</span></pre>
+  </div>
+
+  <!-- ─── Python vs Java comparación ── -->
+  <div class="s-head"><span class="s-num">13</span><h2 class="s-title">Python vs <span>Otros lenguajes</span></h2></div>
+  <p class="article-p">Una de las grandes ventajas de Python es lo sencilla que es su sintaxis comparada con otros lenguajes. El mismo programa en Python requiere mucho menos código:</p>
+
+  <div class="compare">
+    <div class="compare-box">
+      <div class="compare-head ch-py">🐍 Python</div>
+      <div class="code-box">
+        <div class="code-top"><div class="cd cd-g"></div><span class="code-label">5 líneas</span></div>
+        <pre><span class="cm"># Hola mundo en Python</span>
+<span class="bi">print</span>(<span class="str">"¡Hola, mundo!"</span>)
+
+<span class="cm"># Suma de lista</span>
+nums = [<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>]
+<span class="bi">print</span>(<span class="bi">sum</span>(nums))</pre>
+      </div>
+    </div>
+    <div class="compare-box">
+      <div class="compare-head ch-other">☕ Java (mismo resultado)</div>
+      <div class="code-box">
+        <div class="code-top"><div class="cd cd-r"></div><span class="code-label">14 líneas</span></div>
+        <pre><span class="cm">// Hola mundo en Java</span>
+<span class="kw">public class</span> <span class="ty">Main</span> {
+  <span class="kw">public static void</span> <span class="fn">main</span>(
+      String[] args) {
+    System.out.println(
+      <span class="str">"¡Hola, mundo!"</span>);
+    <span class="kw">int</span>[] nums = {<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>};
+    <span class="kw">int</span> s = <span class="num">0</span>;
+    <span class="kw">for</span>(<span class="kw">int</span> n:nums) s+=n;
+    System.out.println(s);
+  }
+}</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+    <div class="quiz-box">
+    <p class="quiz-title">🧪 Mini Quiz · ¿Qué aprendiste?</p>
+    <div class="quiz-progress" id="quiz-progress">
+      <span class="quiz-dot active"></span>
+      <span class="quiz-dot"></span>
+      <span class="quiz-dot"></span>
+      <span class="quiz-dot"></span>
+      <span class="quiz-dot"></span>
+    </div>
+    <p class="quiz-q" id="quiz-question">¿Quién creó el lenguaje de programación Python?</p>
+    <div class="quiz-options" id="quiz-options">
+      <button class="quiz-opt" onclick="checkAnswer(this, false)">Bill Gates</button>
+      <button class="quiz-opt" onclick="checkAnswer(this, false)">Elon Musk</button>
+      <button class="quiz-opt" onclick="checkAnswer(this, true)">Guido van Rossum</button>
+      <button class="quiz-opt" onclick="checkAnswer(this, false)">Tim Berners-Lee</button>
+    </div>
+    <p class="quiz-feedback" id="quiz-feedback"></p>
+    <button class="quiz-next" id="quiz-next" onclick="nextQuestion()" style="display:none;">Siguiente pregunta →</button>
+  </div>
+
+  <div class="divider"></div>
+
+</article>
+
+<footer>Portafolio · Cultura Digital 2 &nbsp;·&nbsp; <span>Héctor Gómez</span> &nbsp;·&nbsp; 2026</footer>
+
+<script>
+  // ── PARTICLES ──────────────────────────────────
+  const canvas = document.getElementById('hero-canvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, P = [];
+  function resize(){ W=canvas.width=canvas.offsetWidth; H=canvas.height=canvas.offsetHeight; }
+  window.addEventListener('resize',()=>{resize();init();});resize();
+  const C=['rgba(55,118,171,','rgba(255,212,59,','rgba(39,86,212,'];
+  const r=(a,b)=>Math.random()*(b-a)+a;
+  const cp=()=>({x:r(0,W),y:r(0,H),vx:r(-.22,.22),vy:r(-.22,.22),ra:r(1,2.2),al:r(.1,.45),col:C[Math.floor(Math.random()*C.length)],pu:r(0,Math.PI*2),ps:r(.007,.022)});
+  function init(){P=Array.from({length:Math.min(Math.floor(W*H/9500),75)},cp);}init();
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){
+      const dx=P[i].x-P[j].x,dy=P[i].y-P[j].y,d=Math.sqrt(dx*dx+dy*dy);
+      if(d<100){ctx.beginPath();ctx.moveTo(P[i].x,P[i].y);ctx.lineTo(P[j].x,P[j].y);ctx.strokeStyle=`rgba(55,118,171,${(1-d/100)*.09})`;ctx.lineWidth=.5;ctx.stroke();}
+    }
+    P.forEach(p=>{p.pu+=p.ps;const ra=p.ra+Math.sin(p.pu)*.3,al=p.al*(.75+.25*Math.sin(p.pu));ctx.beginPath();ctx.arc(p.x,p.y,ra,0,Math.PI*2);ctx.fillStyle=p.col+al+')';ctx.fill();p.x+=p.vx;p.y+=p.vy;if(p.x<-10)p.x=W+10;if(p.x>W+10)p.x=-10;if(p.y<-10)p.y=H+10;if(p.y>H+10)p.y=-10;});
+    requestAnimationFrame(draw);}draw();
+
+  // ── FLOATING CODE ──────────────────────────────
+  const fc = document.getElementById('float-codes');
+  ['print("Hola")','def funcion():','x = 42','import numpy','if x > 0:','for i in range:','class Objeto:','return True','lista = []','dict = {}','while True:','# comentario','len(lista)','type(x)','x += 1'].forEach(s=>{
+    const el=document.createElement('div');
+    el.className='f-code';
+    el.textContent=s;
+    el.style.left=r(3,90)+'%';
+    el.style.color=Math.random()>.5?'rgba(55,118,171,.15)':'rgba(255,212,59,.1)';
+    el.style.animationDuration=r(14,26)+'s';
+    el.style.animationDelay=r(0,20)+'s';
+    fc.appendChild(el);
+  });
+
+  // ── PROGRESS BAR ───────────────────────────────
+  const bar=document.getElementById('progress-bar');
+  window.addEventListener('scroll',()=>{const t=window.scrollY,d=document.documentElement.scrollHeight-window.innerHeight;bar.style.width=(t/d*100)+'%';});
+
+  // ── QUIZ COMPLETO ─────────────────────────────
+  const quizData = [
+    {
+      question: "¿Quién creó el lenguaje de programación Python?",
+      options: ["Bill Gates", "Elon Musk", "Guido van Rossum", "Tim Berners-Lee"],
+      correct: 2,
+      feedback: "¡Correcto! Guido van Rossum creó Python en 1991 mientras trabajaba en el CWI de los Países Bajos."
+    },
+    {
+      question: "¿Cuál es la función correcta para mostrar texto en pantalla en Python?",
+      options: ["echo()", "console.log()", "print()", "display()"],
+      correct: 2,
+      feedback: "¡Correcto! print() es la función nativa de Python para mostrar información en la consola."
+    },
+    {
+      question: "¿Qué tipo de dato se usa para almacenar texto en Python?",
+      options: ["int", "float", "str", "bool"],
+      correct: 2,
+      feedback: "¡Correcto! str (string o cadena) es el tipo de dato para texto en Python. Se escribe entre comillas."
+    },
+    {
+      question: "¿Cuál es la palabra clave para definir una función en Python?",
+      options: ["function", "def", "func", "void"],
+      correct: 1,
+      feedback: "¡Correcto! En Python se usa 'def' para definir funciones. Por ejemplo: def saludar():"
+    },
+    {
+      question: "¿Qué estructura de datos en Python guarda pares de clave:valor?",
+      options: ["list", "tuple", "dict", "set"],
+      correct: 2,
+      feedback: "¡Correcto! dict (diccionario) almacena datos en pares clave:valor, como {\"nombre\": \"Héctor\"}."
+    }
+  ];
+
+  let currentQuestion = 0;
+  let score = 0;
+
+  function checkAnswer(btn, isCorrect) {
+    const opts = document.querySelectorAll('.quiz-opt');
+    const fb = document.getElementById('quiz-feedback');
+    const nextBtn = document.getElementById('quiz-next');
+    const dots = document.querySelectorAll('.quiz-dot');
+
+    opts.forEach(o => o.disabled = true);
+    dots[currentQuestion].classList.remove('active');
+    dots[currentQuestion].classList.add('answered');
+
+    if (isCorrect) {
+      btn.classList.add('correct');
+      fb.textContent = quizData[currentQuestion].feedback;
+      fb.style.color = '#52c990';
+      score++;
+    } else {
+      btn.classList.add('wrong');
+      const correctIndex = quizData[currentQuestion].correct;
+      opts[correctIndex].classList.add('correct');
+      fb.textContent = '❌ No exactamente. ' + quizData[currentQuestion].feedback;
+      fb.style.color = '#e05252';
+    }
+
+    fb.classList.add('show');
+
+    if (currentQuestion < quizData.length - 1) {
+      nextBtn.style.display = 'inline-block';
+    } else {
+      nextBtn.textContent = 'Ver resultado final 🏆';
+      nextBtn.style.display = 'inline-block';
+    }
+  }
+
+  function nextQuestion() {
+    currentQuestion++;
+
+    if (currentQuestion >= quizData.length) {
+      showFinalResult();
+      return;
+    }
+
+    const q = quizData[currentQuestion];
+    document.getElementById('quiz-question').textContent = q.question;
+
+    const optsContainer = document.getElementById('quiz-options');
+    optsContainer.innerHTML = '';
+    q.options.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'quiz-opt';
+      btn.textContent = opt;
+      btn.onclick = function() { checkAnswer(this, i === q.correct); };
+      optsContainer.appendChild(btn);
+    });
+
+    document.getElementById('quiz-feedback').classList.remove('show');
+    document.getElementById('quiz-next').style.display = 'none';
+
+    const dots = document.querySelectorAll('.quiz-dot');
+    if (dots[currentQuestion]) dots[currentQuestion].classList.add('active');
+  }
+
+  function showFinalResult() {
+    const percentage = Math.round((score / quizData.length) * 100);
+    let message = '';
+    if (percentage === 100) message = '🎉 ¡Perfecto! Dominas los conceptos básicos de Python.';
+    else if (percentage >= 80) message = '👏 ¡Muy bien! Tienes una buena base de Python.';
+    else if (percentage >= 60) message = '👍 ¡Bien hecho! Pero aún puedes aprender más sobre Python.';
+    else message = '📚 Sigue estudiando los conceptos de Python, ¡tú puedes mejorar!';
+
+    document.querySelector('.quiz-box').innerHTML = `
+      <p class="quiz-title">🏆 Resultado Final</p>
+      <p style="font-size:3rem;font-family:'Syne',sans-serif;color:white;text-align:center;margin:1rem 0;">${score}/${quizData.length}</p>
+      <p style="font-size:1.1rem;color:rgba(255,255,255,.7);text-align:center;margin-bottom:1.5rem;">${percentage}% de aciertos</p>
+      <p style="font-size:.9rem;color:rgba(255,255,255,.5);text-align:center;">${message}</p>
+      <button class="quiz-next" onclick="location.reload()" style="display:block;margin:1.5rem auto 0;">Reintentar quiz ↻</button>
+    `;
+  }
+</script>
+</body>
+</html>

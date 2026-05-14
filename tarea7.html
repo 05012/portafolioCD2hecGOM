@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tarea 7 · Componentes del Arduino</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --blue:#1a3fa0; --blue-dark:#0f2870;
+      --red:#c0211b; --red-light:#e02a23;
+      --white:#f8f9ff; --off:#edf0fb; --dark:#060e2a;
+      --ard-teal:#00878a; --ard-teal-light:#00b4b8;
+      --ard-green:#1a5c1a; --ard-green-light:#27ae27;
+      --orange:#d4600a; --purple:#6b21a8;
+      --yellow:#d4a017; --sensor-blue:#1a6fa0;
+    }
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+    html{scroll-behavior:smooth;}
+    body{font-family:'DM Sans',sans-serif;background:var(--white);color:var(--blue-dark);overflow-x:hidden;}
+
+    /* ── NAV BACK ────────────────────── */
+    .nav-back{position:fixed;top:1.4rem;left:1.6rem;z-index:100;display:flex;align-items:center;gap:8px;font-size:.72rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.85);text-decoration:none;padding:.5rem 1.1rem .5rem .85rem;border:1px solid rgba(255,255,255,.2);border-radius:100px;background:rgba(0,135,138,.55);backdrop-filter:blur(12px);transition:all .25s ease;animation:fadeDown .7s .3s ease both;}
+    .nav-back:hover{background:rgba(192,33,27,.45);color:#fff;transform:translateX(-3px);}
+    .nav-back:hover svg{transform:translateX(-3px);}
+    .nav-back svg{transition:transform .2s;}
+    @keyframes fadeDown{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+
+    /* ══════════════════════════════════
+       HERO — PCB circuit board style
+    ═══════════════════════════════════ */
+    .hero{position:relative;min-height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#041a0a;}
+
+    /* PCB green board texture */
+    .hero-pcb{
+      position:absolute;inset:0;
+      background-color:#041a0a;
+      background-image:
+        linear-gradient(rgba(0,135,138,.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,135,138,.07) 1px, transparent 1px),
+        radial-gradient(rgba(0,180,184,.04) 1px, transparent 1px);
+      background-size:40px 40px, 40px 40px, 20px 20px;
+      animation:pcbDrift 25s linear infinite;
+      pointer-events:none;z-index:1;
+    }
+    @keyframes pcbDrift{from{background-position:0 0,0 0,0 0}to{background-position:40px 40px,40px 40px,20px 20px}}
+
+    /* Circuit traces */
+    .hero-traces{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden;}
+
+    #hero-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;}
+
+    /* Glow */
+    .hero-glow{position:absolute;width:800px;height:800px;border-radius:50%;background:radial-gradient(circle,rgba(0,135,138,.22) 0%,rgba(26,92,26,.15) 45%,transparent 70%);top:50%;left:50%;transform:translate(-50%,-50%);animation:glowPulse 5s ease-in-out infinite;pointer-events:none;z-index:2;}
+    @keyframes glowPulse{0%,100%{transform:translate(-50%,-50%) scale(1);opacity:.7}50%{transform:translate(-50%,-50%) scale(1.08);opacity:1}}
+
+    /* Floating component chips */
+    .chip{position:absolute;border:1px solid rgba(0,135,138,.25);border-radius:4px;pointer-events:none;z-index:4;animation:chipFloat ease-in-out infinite;}
+    .chip-1{width:70px;height:40px;top:12%;left:8%;animation-duration:7s;}
+    .chip-2{width:50px;height:30px;top:20%;right:10%;animation-duration:9s;animation-delay:1s;border-color:rgba(39,174,39,.2);}
+    .chip-3{width:90px;height:50px;bottom:18%;left:12%;animation-duration:8s;animation-delay:2s;}
+    .chip-4{width:40px;height:40px;bottom:25%;right:8%;animation-duration:6s;animation-delay:.5s;border-radius:50%;border-color:rgba(212,96,10,.25);}
+    .chip-5{width:60px;height:35px;top:50%;left:6%;animation-duration:10s;animation-delay:3s;border-color:rgba(107,33,168,.2);}
+    @keyframes chipFloat{0%,100%{transform:translateY(0) rotate(0deg);opacity:.4}50%{transform:translateY(-12px) rotate(2deg);opacity:.8}}
+
+    /* Corner brackets — teal color */
+    .hc{position:absolute;width:50px;height:50px;z-index:5;pointer-events:none;opacity:0;animation:fadeDown 1s ease both;}
+    .hc-tl{top:24px;left:36px;border-top:2px solid var(--ard-teal);border-left:2px solid var(--ard-teal);animation-delay:.8s}
+    .hc-tr{top:24px;right:36px;border-top:2px solid var(--ard-green-light);border-right:2px solid var(--ard-green-light);animation-delay:1s}
+    .hc-bl{bottom:24px;left:36px;border-bottom:2px solid var(--ard-green-light);border-left:2px solid var(--ard-green-light);animation-delay:1.2s}
+    .hc-br{bottom:24px;right:36px;border-bottom:2px solid var(--ard-teal);border-right:2px solid var(--ard-teal);animation-delay:1.4s}
+
+    /* Arduino Uno SVG badge */
+    .hero-badge{position:absolute;top:9%;right:7%;z-index:6;opacity:0;animation:fadeUp 1s 1.5s ease forwards;}
+
+    .hero-content{position:relative;z-index:10;text-align:center;padding:2rem;max-width:700px;}
+    .hero-eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:.65rem;font-weight:500;letter-spacing:.3em;text-transform:uppercase;color:var(--ard-teal-light);margin-bottom:1.4rem;opacity:0;animation:fadeUp .7s .5s ease forwards;}
+    .hero-eyebrow span{display:inline-block;width:22px;height:1.5px;background:var(--ard-teal-light);}
+    .hero-title{font-family:'Syne',sans-serif;font-size:clamp(2.4rem,6.5vw,5.5rem);font-weight:800;line-height:1.0;letter-spacing:-.03em;color:var(--white);opacity:0;animation:fadeUp .9s .7s ease forwards;}
+    .hero-title .teal{color:var(--ard-teal-light);}
+    .hero-title .green{color:#52e052;}
+    .hero-title .mono{font-family:'JetBrains Mono',monospace;font-size:clamp(.9rem,2vw,1.6rem);font-weight:400;color:rgba(0,180,184,.55);display:block;margin-top:.5rem;letter-spacing:.08em;}
+    .hero-desc{font-size:.88rem;font-weight:300;color:rgba(255,255,255,.4);line-height:1.7;margin-top:1rem;max-width:440px;margin-left:auto;margin-right:auto;opacity:0;animation:fadeUp .7s 1s ease forwards;}
+    .hero-meta{display:flex;align-items:center;justify-content:center;gap:1.5rem;margin-top:1.8rem;opacity:0;animation:fadeUp .7s 1.2s ease forwards;}
+    .hero-meta-item{font-size:.7rem;color:rgba(255,255,255,.3);letter-spacing:.08em;display:flex;align-items:center;gap:6px;}
+    .hero-meta-item:not(:first-child)::before{content:'';width:4px;height:4px;border-radius:50%;background:var(--ard-teal);}
+    .progress-bar{position:absolute;bottom:0;left:0;height:3px;width:0%;background:linear-gradient(90deg,var(--ard-teal),var(--ard-green-light));z-index:20;transition:width .1s linear;}
+    .scroll-hint{position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;color:rgba(0,135,138,.4);font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;z-index:10;opacity:0;animation:fadeUp .8s 2s ease forwards;}
+    .scroll-line{width:1px;height:34px;background:linear-gradient(180deg,transparent,rgba(0,135,138,.35));animation:scrollB 1.8s ease-in-out infinite;}
+    @keyframes scrollB{0%,100%{transform:scaleY(1);opacity:.4}50%{transform:scaleY(1.5);opacity:1}}
+
+    /* ══════════════════════════════════
+       ARTICLE
+    ═══════════════════════════════════ */
+    .article{max-width:860px;margin:0 auto;padding:5rem 2rem 6rem;}
+    .article-intro{font-family:'Syne',sans-serif;font-size:clamp(1rem,2.2vw,1.3rem);font-weight:600;line-height:1.65;color:var(--blue);border-left:3px solid var(--ard-teal);padding-left:1.5rem;margin-bottom:3.5rem;}
+
+    .s-head{display:flex;align-items:center;gap:.9rem;margin:4rem 0 1.2rem;padding-bottom:1rem;border-bottom:1px solid rgba(0,135,138,.15);}
+    .s-num{font-family:'JetBrains Mono',monospace;font-size:.62rem;font-weight:600;letter-spacing:.15em;color:var(--ard-teal);background:rgba(0,135,138,.07);border:1px solid rgba(0,135,138,.2);padding:.28rem .65rem;border-radius:6px;flex-shrink:0;}
+    .s-title{font-family:'Syne',sans-serif;font-size:1.35rem;font-weight:800;color:var(--blue-dark);letter-spacing:-.02em;}
+    .s-title span{color:var(--ard-teal);}
+    .article-p{font-size:.92rem;font-weight:300;line-height:1.85;color:#4a5a7a;margin-bottom:1.1rem;}
+    .article-p strong{color:var(--blue-dark);font-weight:600;}
+    .article-p code{font-family:'JetBrains Mono',monospace;font-size:.8rem;background:rgba(0,135,138,.07);color:var(--ard-teal);padding:.1rem .4rem;border-radius:4px;}
+
+    /* Tip */
+    .tip{background:linear-gradient(135deg,rgba(0,135,138,.06),rgba(26,92,26,.04));border:1px solid rgba(0,135,138,.12);border-left:4px solid var(--ard-teal);border-radius:12px;padding:1.1rem 1.4rem;margin:1.5rem 0;display:flex;gap:.9rem;align-items:flex-start;}
+    .tip-icon{font-size:1.2rem;flex-shrink:0;}
+    .tip-text{font-size:.86rem;font-weight:300;line-height:1.75;color:#3a4a6a;}
+    .tip-text strong{color:var(--blue-dark);font-weight:600;}
+    .tip-text code{font-family:'JetBrains Mono',monospace;font-size:.78rem;background:rgba(0,135,138,.08);color:var(--ard-teal);padding:.1rem .4rem;border-radius:4px;}
+
+    /* Code box */
+    .code-box{background:#0a1a0a;border-radius:12px;overflow:hidden;border:1px solid rgba(0,135,138,.2);margin:1.5rem 0;}
+    .code-top{display:flex;align-items:center;gap:6px;padding:.65rem 1.1rem;background:rgba(255,255,255,.03);border-bottom:1px solid rgba(255,255,255,.05);}
+    .cd{width:9px;height:9px;border-radius:50%;}
+    .cd-r{background:#ff5f57}.cd-y{background:#ffbd2e}.cd-g{background:#28c840}
+    .code-label{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:.58rem;color:rgba(255,255,255,.25);letter-spacing:.1em;}
+    .code-box pre{padding:1.1rem 1.3rem;font-family:'JetBrains Mono',monospace;font-size:.8rem;line-height:1.8;color:#a8ffb8;overflow-x:auto;}
+    .kw{color:#52c990}.fn{color:#5b8fff}.str{color:#ffd43b}.cm{color:rgba(255,255,255,.2);font-style:italic}.num{color:#f5a623}.ty{color:#00b4b8}.op{color:#e05252}
+
+    /* Component card */
+    .comp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:1.2rem;margin:1.5rem 0;}
+    .comp-card{background:var(--white);border:1px solid rgba(0,135,138,.1);border-radius:14px;overflow:hidden;transition:transform .25s,box-shadow .25s;}
+    .comp-card:hover{transform:translateY(-5px);box-shadow:0 12px 36px rgba(0,135,138,.12);}
+    .comp-card-top{padding:1.4rem 1.5rem 1rem;border-bottom:1px solid rgba(0,135,138,.07);}
+    .comp-icon-wrap{width:54px;height:54px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:.9rem;font-size:1.6rem;}
+    .bg-teal{background:rgba(0,135,138,.1);}
+    .bg-green{background:rgba(26,92,26,.1);}
+    .bg-orange{background:rgba(212,96,10,.1);}
+    .bg-blue{background:rgba(26,63,160,.1);}
+    .bg-purple{background:rgba(107,33,168,.1);}
+    .bg-yellow{background:rgba(212,160,23,.1);}
+    .bg-red{background:rgba(192,33,27,.1);}
+    .comp-name{font-family:'Syne',sans-serif;font-size:1rem;font-weight:800;color:var(--blue-dark);margin-bottom:.25rem;}
+    .comp-tag{font-size:.6rem;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:var(--ard-teal);background:rgba(0,135,138,.07);border:1px solid rgba(0,135,138,.15);padding:.22rem .65rem;border-radius:100px;display:inline-block;}
+    .comp-card-body{padding:1rem 1.5rem 1.4rem;}
+    .comp-desc{font-size:.84rem;font-weight:300;line-height:1.7;color:#5a6a8a;margin-bottom:.9rem;}
+    .comp-pins{display:flex;flex-wrap:wrap;gap:.4rem;}
+    .pin-tag{font-family:'JetBrains Mono',monospace;font-size:.6rem;padding:.2rem .6rem;border-radius:4px;background:rgba(0,135,138,.06);color:var(--ard-teal);border:1px solid rgba(0,135,138,.12);}
+
+    /* Pinout visual board */
+    .board-visual{background:#1a3a1a;border-radius:16px;padding:2rem;margin:2rem 0;border:2px solid rgba(0,135,138,.3);position:relative;overflow:hidden;}
+    .board-visual::before{content:'Arduino UNO R3';position:absolute;top:14px;left:50%;transform:translateX(-50%);font-family:'JetBrains Mono',monospace;font-size:.65rem;color:rgba(0,180,184,.5);letter-spacing:.2em;}
+    .board-sections{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-top:1.5rem;}
+    .board-section h4{font-family:'Syne',sans-serif;font-size:.75rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;margin-bottom:.8rem;padding-bottom:.5rem;border-bottom:1px solid;}
+    .board-section.digital h4{color:var(--ard-teal);border-color:rgba(0,135,138,.3);}
+    .board-section.analog h4{color:#f5a623;border-color:rgba(245,166,35,.3);}
+    .board-section.power h4{color:#e05252;border-color:rgba(224,82,82,.3);}
+    .board-section.comm h4{color:#52c990;border-color:rgba(82,201,144,.3);}
+    .pin-row{display:flex;align-items:center;gap:.6rem;margin-bottom:.5rem;}
+    .pin-num{font-family:'JetBrains Mono',monospace;font-size:.68rem;font-weight:600;color:rgba(255,255,255,.5);width:32px;flex-shrink:0;}
+    .pin-bar{height:6px;border-radius:3px;flex:1;}
+    .pin-teal{background:linear-gradient(90deg,var(--ard-teal),var(--ard-teal-light));}
+    .pin-orange{background:linear-gradient(90deg,#d4a017,#f5a623);}
+    .pin-red{background:linear-gradient(90deg,#c0211b,#e02a23);}
+    .pin-green{background:linear-gradient(90deg,var(--ard-green),var(--ard-green-light));}
+    .pin-desc{font-size:.62rem;color:rgba(255,255,255,.3);flex-shrink:0;width:80px;text-align:right;}
+
+    /* Spec table */
+    .spec-table{width:100%;border-collapse:collapse;border-radius:12px;overflow:hidden;margin:1.5rem 0;box-shadow:0 4px 20px rgba(0,135,138,.07);}
+    .spec-table thead{background:var(--blue-dark);color:white;}
+    .spec-table th{padding:.8rem 1.1rem;font-family:'Syne',sans-serif;font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;text-align:left;}
+    .spec-table th:first-child{border-left:3px solid var(--ard-teal);}
+    .spec-table td{padding:.75rem 1.1rem;border-bottom:1px solid rgba(0,135,138,.08);font-size:.84rem;font-weight:300;color:#3a4a6a;}
+    .spec-table tr:nth-child(even) td{background:rgba(0,135,138,.03);}
+    .spec-table tr:last-child td{border-bottom:none;}
+    .spec-table td:first-child{font-family:'JetBrains Mono',monospace;font-size:.78rem;font-weight:600;color:var(--ard-teal);}
+    .spec-table td:nth-child(2){font-weight:500;color:var(--blue-dark);}
+
+    /* Project ideas */
+    .project-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1rem;margin:1.5rem 0;}
+    .project-card{background:linear-gradient(135deg,rgba(0,135,138,.05),rgba(26,92,26,.04));border:1px solid rgba(0,135,138,.12);border-radius:12px;padding:1.2rem;transition:transform .2s,box-shadow .2s;}
+    .project-card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,135,138,.1);}
+    .project-icon{font-size:1.6rem;margin-bottom:.6rem;}
+    .project-name{font-family:'Syne',sans-serif;font-size:.95rem;font-weight:700;color:var(--blue-dark);margin-bottom:.4rem;}
+    .project-desc{font-size:.8rem;font-weight:300;line-height:1.65;color:#5a6a8a;margin-bottom:.7rem;}
+    .project-parts{display:flex;flex-wrap:wrap;gap:.4rem;}
+    .project-part{font-size:.6rem;font-weight:500;padding:.2rem .6rem;border-radius:100px;background:rgba(0,135,138,.08);color:var(--ard-teal);border:1px solid rgba(0,135,138,.15);}
+
+    /* Divider */
+    .divider{height:1px;background:linear-gradient(90deg,transparent,rgba(0,135,138,.2),transparent);margin:3rem 0;}
+
+    /* Back btn */
+    .btn-back{display:inline-flex;align-items:center;gap:8px;font-size:.78rem;font-weight:500;letter-spacing:.08em;color:var(--white);background:var(--ard-teal);padding:.7rem 1.5rem;border-radius:10px;text-decoration:none;transition:background .2s,transform .15s;margin-top:2rem;}
+    .btn-back:hover{background:var(--red);transform:translateX(-3px);}
+
+    /* Quiz */
+    .quiz-box{background:var(--blue-dark);border-radius:16px;padding:2rem;margin:2.5rem 0;}
+    .quiz-title{font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;color:var(--white);margin-bottom:1rem;}
+    .quiz-q{font-size:.88rem;font-weight:300;color:rgba(255,255,255,.7);margin-bottom:1rem;line-height:1.6;}
+    .quiz-options{display:flex;flex-direction:column;gap:.6rem;}
+    .quiz-opt{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:.7rem 1rem;font-size:.83rem;font-weight:300;color:rgba(255,255,255,.7);cursor:pointer;transition:all .2s;text-align:left;}
+    .quiz-opt:hover{background:rgba(0,135,138,.25);border-color:rgba(0,135,138,.5);color:white;}
+    .quiz-opt.correct{background:rgba(26,122,74,.25);border-color:rgba(26,122,74,.5);color:#52c990;}
+    .quiz-opt.wrong{background:rgba(192,33,27,.2);border-color:rgba(192,33,27,.4);color:#e05252;}
+    .quiz-fb{margin-top:.8rem;font-size:.8rem;color:rgba(255,255,255,.5);display:none;}
+    .quiz-fb.show{display:block;}
+
+    footer{background:var(--blue-dark);color:rgba(255,255,255,.35);text-align:center;padding:2rem;font-size:.72rem;letter-spacing:.1em;}
+    footer span{color:var(--ard-teal-light);}
+
+    .quiz-progress{display:flex;gap:.4rem;margin-bottom:1.2rem;}
+    .quiz-dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.15);}
+    .quiz-dot.active{background:var(--ard-teal-light);}
+    .quiz-dot.answered{background:#52c990;}
+    .quiz-feedback{margin-top:.8rem;font-size:.8rem;color:rgba(255,255,255,.5);display:none;line-height:1.5;}
+    .quiz-feedback.show{display:block;}
+    .quiz-next{margin-top:1rem;background:var(--ard-teal);border:none;border-radius:8px;padding:.7rem 1.4rem;font-family:'JetBrains Mono',monospace;font-size:.8rem;color:white;cursor:pointer;transition:all .2s ease;}
+    .quiz-next:hover{background:var(--red);}
+
+  </style>
+</head>
+<body>
+
+<!-- NAV BACK -->
+<a href="index.html" class="nav-back">
+  <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M9 2L4 7l5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  Volver al Portafolio
+</a>
+
+<!-- ══════ HERO ══════ -->
+<section class="hero">
+  <div class="hero-pcb"></div>
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-glow"></div>
+
+  <!-- floating chips -->
+  <div class="chip chip-1"></div>
+  <div class="chip chip-2"></div>
+  <div class="chip chip-3"></div>
+  <div class="chip chip-4"></div>
+  <div class="chip chip-5"></div>
+
+  <div class="hc hc-tl"></div><div class="hc hc-tr"></div>
+  <div class="hc hc-bl"></div><div class="hc hc-br"></div>
+
+  <!-- Arduino board badge -->
+  <div class="hero-badge">
+    <svg width="80" height="56" viewBox="0 0 120 84" xmlns="http://www.w3.org/2000/svg" opacity=".9">
+      <rect width="120" height="84" rx="6" fill="#00878a"/>
+      <rect x="6" y="6" width="108" height="72" rx="4" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="1"/>
+      <!-- USB -->
+      <rect x="4" y="28" width="12" height="28" rx="2" fill="#555"/>
+      <!-- IC chip -->
+      <rect x="38" y="22" width="44" height="40" rx="3" fill="#1a1a1a"/>
+      <rect x="42" y="26" width="36" height="32" rx="2" fill="#2a2a2a"/>
+      <!-- Pins top -->
+      <g fill="rgba(255,255,255,.5)">
+        <rect x="20" y="2" width="4" height="8" rx="1"/>
+        <rect x="28" y="2" width="4" height="8" rx="1"/>
+        <rect x="36" y="2" width="4" height="8" rx="1"/>
+        <rect x="44" y="2" width="4" height="8" rx="1"/>
+        <rect x="52" y="2" width="4" height="8" rx="1"/>
+        <rect x="60" y="2" width="4" height="8" rx="1"/>
+        <rect x="68" y="2" width="4" height="8" rx="1"/>
+        <rect x="76" y="2" width="4" height="8" rx="1"/>
+        <rect x="84" y="2" width="4" height="8" rx="1"/>
+        <rect x="92" y="2" width="4" height="8" rx="1"/>
+        <rect x="100" y="2" width="4" height="8" rx="1"/>
+        <rect x="108" y="2" width="4" height="8" rx="1"/>
+      </g>
+      <!-- Pins bottom -->
+      <g fill="rgba(255,212,59,.5)">
+        <rect x="20" y="74" width="4" height="8" rx="1"/>
+        <rect x="28" y="74" width="4" height="8" rx="1"/>
+        <rect x="36" y="74" width="4" height="8" rx="1"/>
+        <rect x="44" y="74" width="4" height="8" rx="1"/>
+        <rect x="52" y="74" width="4" height="8" rx="1"/>
+        <rect x="60" y="74" width="4" height="8" rx="1"/>
+      </g>
+      <!-- LED indicator -->
+      <circle cx="100" cy="60" r="4" fill="#00ff88" opacity=".8"/>
+      <circle cx="100" cy="60" r="2" fill="#00ff88"/>
+      <!-- Text -->
+      <text x="60" y="48" font-family="monospace" font-weight="bold" font-size="7" fill="white" text-anchor="middle" opacity=".8">ARDUINO UNO</text>
+    </svg>
+  </div>
+
+  <div class="hero-content">
+    <p class="hero-eyebrow"><span></span>Tarea 07 · Cultura Digital 2<span></span></p>
+    <h1 class="hero-title">
+      Componentes<br/>del <span class="teal">Arduino</span>
+      <span class="mono">// sensores + hardware</span>
+    </h1>
+    <p class="hero-desc">Explora el ecosistema completo de Arduino: desde la placa principal hasta los sensores, actuadores, shields y módulos de comunicación.</p>
+    <div class="hero-meta">
+      <span class="hero-meta-item">Cultura Digital 2</span>
+      <span class="hero-meta-item">Héctor Gómez</span>
+      <span class="hero-meta-item">2° Semestre IA</span>
+    </div>
+  </div>
+  <div class="scroll-hint"><span>Explorar</span><div class="scroll-line"></div></div>
+  <div class="progress-bar" id="progress-bar"></div>
+</section>
+
+<!-- ══════ ARTICLE ══════ -->
+<article class="article">
+
+  <p class="article-intro">Arduino es una plataforma de electrónica de código abierto que combina hardware y software para crear proyectos interactivos. Desde robots hasta estaciones meteorológicas — conocer sus componentes es el primer paso para construir cualquier cosa.</p>
+
+  <!-- ─── 01 ¿QUÉ ES ARDUINO? ───── -->
+  <div class="s-head"><span class="s-num">01</span><h2 class="s-title">¿Qué <span>es</span> Arduino?</h2></div>
+
+  <p class="article-p">Arduino es una plataforma de <strong>hardware y software de código abierto</strong> creada en 2005 en Italia. Combina una placa de microcontrolador con un entorno de programación (IDE) sencillo basado en C++. Es el punto de entrada más popular al mundo de la electrónica y la robótica.</p>
+
+  <div class="tip"><div class="tip-icon">💡</div><div class="tip-text">Piensa en Arduino como el <strong>cerebro</strong> de un sistema electrónico. Lee señales del mundo real (temperatura, luz, movimiento) a través de <strong>sensores</strong>, las procesa, y responde controlando <strong>actuadores</strong> (LEDs, motores, pantallas).</div></div>
+
+  <!-- Spec table Arduino UNO -->
+  <div class="s-head"><span class="s-num">02</span><h2 class="s-title">Arduino <span>UNO R3</span> · Especificaciones</h2></div>
+  <p class="article-p">El <strong>Arduino UNO</strong> es el modelo más popular y el mejor punto de partida. Aquí sus especificaciones técnicas:</p>
+
+  <table class="spec-table">
+    <thead><tr><th>Especificación</th><th>Valor</th><th>Para qué sirve</th></tr></thead>
+    <tbody>
+      <tr><td>Microcontrolador</td><td>ATmega328P</td><td>El "cerebro" que ejecuta el código</td></tr>
+      <tr><td>Voltaje de operación</td><td>5V</td><td>Alimentación estándar de los componentes</td></tr>
+      <tr><td>Voltaje de entrada</td><td>7 – 12V</td><td>Rango seguro para conectar adaptador</td></tr>
+      <tr><td>Pines digitales</td><td>14 (6 con PWM)</td><td>Entrada/salida de señales ON/OFF</td></tr>
+      <tr><td>Pines analógicos</td><td>6 (A0 – A5)</td><td>Leer sensores con valores continuos</td></tr>
+      <tr><td>Corriente por pin</td><td>40 mA</td><td>Máximo que puede dar cada pin</td></tr>
+      <tr><td>Memoria Flash</td><td>32 KB</td><td>Donde se almacena el programa</td></tr>
+      <tr><td>SRAM</td><td>2 KB</td><td>Memoria en tiempo de ejecución</td></tr>
+      <tr><td>EEPROM</td><td>1 KB</td><td>Datos que persisten sin energía</td></tr>
+      <tr><td>Velocidad de reloj</td><td>16 MHz</td><td>Velocidad de procesamiento</td></tr>
+      <tr><td>Conexión</td><td>USB tipo B</td><td>Para programar y alimentar</td></tr>
+    </tbody>
+  </table>
+
+  <!-- Pinout visual -->
+  <div class="board-visual">
+    <div class="board-sections">
+      <div class="board-section digital">
+        <h4>📟 Pines Digitales (D0–D13)</h4>
+        <div class="pin-row"><span class="pin-num">D0–D1</span><div class="pin-bar pin-teal" style="width:40%"></div><span class="pin-desc">RX / TX (Serial)</span></div>
+        <div class="pin-row"><span class="pin-num">D2–D3</span><div class="pin-bar pin-teal" style="width:55%"></div><span class="pin-desc">Interrupciones</span></div>
+        <div class="pin-row"><span class="pin-num">D3,5,6</span><div class="pin-bar pin-teal" style="width:65%"></div><span class="pin-desc">PWM ~</span></div>
+        <div class="pin-row"><span class="pin-num">D9,10,11</span><div class="pin-bar pin-teal" style="width:75%"></div><span class="pin-desc">PWM ~</span></div>
+        <div class="pin-row"><span class="pin-num">D10–13</span><div class="pin-bar pin-teal" style="width:85%"></div><span class="pin-desc">SPI</span></div>
+        <div class="pin-row"><span class="pin-num">D13</span><div class="pin-bar pin-teal" style="width:50%"></div><span class="pin-desc">LED integrado</span></div>
+      </div>
+      <div class="board-section analog">
+        <h4>📈 Pines Analógicos (A0–A5)</h4>
+        <div class="pin-row"><span class="pin-num">A0</span><div class="pin-bar pin-orange" style="width:45%"></div><span class="pin-desc">10-bit ADC</span></div>
+        <div class="pin-row"><span class="pin-num">A1</span><div class="pin-bar pin-orange" style="width:55%"></div><span class="pin-desc">10-bit ADC</span></div>
+        <div class="pin-row"><span class="pin-num">A2</span><div class="pin-bar pin-orange" style="width:40%"></div><span class="pin-desc">10-bit ADC</span></div>
+        <div class="pin-row"><span class="pin-num">A3</span><div class="pin-bar pin-orange" style="width:65%"></div><span class="pin-desc">10-bit ADC</span></div>
+        <div class="pin-row"><span class="pin-num">A4</span><div class="pin-bar pin-orange" style="width:75%"></div><span class="pin-desc">SDA (I2C)</span></div>
+        <div class="pin-row"><span class="pin-num">A5</span><div class="pin-bar pin-orange" style="width:80%"></div><span class="pin-desc">SCL (I2C)</span></div>
+      </div>
+      <div class="board-section power">
+        <h4>⚡ Pines de Alimentación</h4>
+        <div class="pin-row"><span class="pin-num">VIN</span><div class="pin-bar pin-red" style="width:90%"></div><span class="pin-desc">Entrada 7-12V</span></div>
+        <div class="pin-row"><span class="pin-num">5V</span><div class="pin-bar pin-red" style="width:75%"></div><span class="pin-desc">Salida 5V</span></div>
+        <div class="pin-row"><span class="pin-num">3.3V</span><div class="pin-bar pin-red" style="width:55%"></div><span class="pin-desc">Salida 3.3V</span></div>
+        <div class="pin-row"><span class="pin-num">GND</span><div class="pin-bar pin-red" style="width:40%;background:#555"></div><span class="pin-desc">Tierra</span></div>
+        <div class="pin-row"><span class="pin-num">RESET</span><div class="pin-bar pin-red" style="width:35%;background:#888"></div><span class="pin-desc">Reiniciar</span></div>
+      </div>
+      <div class="board-section comm">
+        <h4>📡 Comunicación</h4>
+        <div class="pin-row"><span class="pin-num">USB</span><div class="pin-bar pin-green" style="width:90%"></div><span class="pin-desc">Serial/Prog</span></div>
+        <div class="pin-row"><span class="pin-num">I2C</span><div class="pin-bar pin-green" style="width:70%"></div><span class="pin-desc">A4/A5</span></div>
+        <div class="pin-row"><span class="pin-num">SPI</span><div class="pin-bar pin-green" style="width:75%"></div><span class="pin-desc">D10-D13</span></div>
+        <div class="pin-row"><span class="pin-num">UART</span><div class="pin-bar pin-green" style="width:65%"></div><span class="pin-desc">D0/D1</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── 03 SENSORES ──────────────── -->
+  <div class="s-head"><span class="s-num">03</span><h2 class="s-title"><span>Sensores</span> · Los ojos y oídos de Arduino</h2></div>
+  <p class="article-p">Los sensores son componentes que <strong>detectan condiciones del mundo físico</strong> y las convierten en señales eléctricas que Arduino puede leer. Hay sensores para casi todo imaginable.</p>
+
+  <div class="comp-grid">
+
+    <div class="comp-card">
+      <div class="comp-card-top">
+        <div class="comp-icon-wrap bg-orange">🌡️</div>
+        <p class="comp-name">DHT11 / DHT22</p>
+        <span class="comp-tag">Temperatura y Humedad</span>
+      </div>
+      <div class="comp-card-body">
+        <p class="comp-desc">Mide temperatura (0-50°C) y humedad relativa (20-90%). El DHT22 es más preciso. Se conecta a un solo pin digital. Ideal para estaciones meteorológicas y sistemas de climatización.</p>
+        <div class="comp-pins"><span class="pin-tag">VCC→5V</span><span class="pin-tag">GND</span><span class="pin-tag">DATA→D2</span><span class="pin-tag">1-Wire</span></div>
+      </div>
+    </div>
+
+    <div class="comp-card">
+      <div class="comp-card-top">
+        <div class="comp-icon-wrap bg-blue">📏</div>
+        <p class="comp-name">HC-SR04</p>
+        <span class="comp-tag">Sensor Ultrasónico</span>
+      </div>
+      <div class="comp-card-body">
+        <p class="comp-desc">Mide distancias de 2 cm a 400 cm usando ultrasonido. Envía pulsos sonoros y mide el tiempo de rebote. Perfecto para robots que evitan obstáculos y medidores de distancia.</p>
+        <div class="comp-pins"><span class="pin-tag">VCC→5V</span><span class="pin-tag">TRIG→D9</span><span class="pin-tag">ECHO→D10</span><span class="pin-tag">GND</span></div>
+      </div>
+    </div>
+
+    <div class="comp-card">
+      <div class="comp-card-top">
+        <div class="comp-icon-wrap bg-yellow">☀️</div>
+        <p class="comp-name">LDR (Fotoresistor)</p>
+        <span class="comp-tag">Sensor de Luz</span>
+      </div>
+      <div class="comp-card-body">
+        <p class="comp-desc">Resistencia que varía según la intensidad de la luz. Con más luz, menor resistencia. Se usa con un divisor de tensión en pin analógico. Ideal para lámparas automáticas y alarmas.</p>
+        <div class="comp-pins"><span class="pin-tag">A0→Analógico</span><span class="pin-tag">10kΩ resistor</span><span class="pin-tag">Divisor V</span></div>
+      </div>
+    </div>
+
+    <div class="comp-card">
+      <div class="comp-card-top">
+        <div class="comp-icon-wrap bg-teal">🏃</div>
+        <p class="comp-name">PIR HC-SR501</p>
+        <span class="comp-tag">Sensor de Movimiento</span>
+      </div>
+      <div class="comp-card-body">
+        <p class="comp-desc">Detecta movimiento de cuerpos calientes (personas, animales) por radiación infrarroja. Da señal digital HIGH cuando detecta movimiento. Usado en alarmas y luces automáticas.</p>
+        <div class="comp-pins"><span class="pin-tag">VCC→5V</span><span class="pin-tag">OUT→D7</span><span class="pin-tag">GND</span><span class="pin-tag">Digital</span></div>
+      </div>
+    </div>
+
+    <div class="comp-card">
+      <div class="comp-card-top">
+        <div class="comp-icon-wrap bg-purple">🔊</div>
+        <p class="comp-name">KY-037 / KY-038</p>
+        <span class="comp-tag">Sensor de Sonido</span>
+      </div>
+      <div class="comp-card-body">
+        <p class="comp-desc">Detecta niveles de sonido con un micrófono. Tiene salida digital (ON/OFF por umbral) y analógica (nivel exacto de volumen). Útil para aplaudir para encender luces.</p>
+        <div class="comp-pins"><span class="pin-tag">A0→Analógico</span><span class="pin-tag">D0→Digital</span><span class="pin-tag">VCC→5V</span><span class="pin-tag">GND</span></div>
+      </div>
+    </div>
+
+    <div class="comp-card">
+      <div class="comp-card-top">
+        <div class="comp-icon-wrap bg-green">🧲</div>
+        <p class="comp-name">KY-003 (Hall)</p>
+        <span class="comp-tag">Sensor Magnético</span>
+      </div>
+      <div class="comp-card-body">
+        <p class="comp-desc">Detecta campos magnéticos. Da señal HIGH cuando un imán está cerca. Se usa para detectar velocidad de ruedas (encoders), posición de puertas y conteo de revoluciones.</p>
+        <div class="comp-pins"><span class="pin-tag">VCC→5V</span><span class="pin-tag">GND</span><span class="pin-tag">OUT→D3</span><span class="pin-tag">Digital</span></div>
+      </div>
+    </div>
+
+    <div class="comp-card">
+      <div class="comp-card-top">
+        <div class="comp-icon-wrap bg-orange">💧</div>
+        <p class="comp-name">Sensor de Lluvia</p>
+        <span class="comp-tag">Sensor de Agua</span>
+      </div>
+      <div class="comp-card-body">
+        <p class="comp-desc">Detecta presencia de agua o lluvia sobre una placa conductora. Útil para riego automático, alertas de lluvia y sistemas de cierre automático de ventanas.</p>
+        <div class="comp-pins"><span class="pin-tag">A0→Analógico</span><span class="pin-tag">D0→Digital</span><span class="pin-tag">VCC→5V</span><span class="pin-tag">GND</span></div>
+      </div>
+    </div>
+
+    <div class="comp-card">
+      <div class="comp-card-top">
+        <div class="comp-icon-wrap bg-blue">🌀</div>
+        <p class="comp-name">MPU-6050</p>
+        <span class="comp-tag">Giroscopio + Acelerómetro</span>
+      </div>
+      <div class="comp-card-body">
+        <p class="comp-desc">Mide aceleración y rotación en los 3 ejes (X, Y, Z). Ideal para drones, brazos robóticos, joysticks y detección de caídas. Usa comunicación I2C.</p>
+        <div class="comp-pins"><span class="pin-tag">SDA→A4</span><span class="pin-tag">SCL→A5</span><span class="pin-tag">VCC→3.3V</span><span class="pin-tag">I2C</span></div>
+      </div>
+    </div>
+
+    <div class="comp-card">
+      <div class="comp-card-top">
+        <div class="comp-icon-wrap bg-red">🔥</div>
+        <p class="comp-name">MQ-2 / MQ-7</p>
+        <span class="comp-tag">Sensor de Gas</span>
+      </div>
+      <div class="comp-card-body">
+        <p class="comp-desc">Detecta gases como humo, GLP, metano y monóxido de carbono. El MQ-2 es multipropósito; el MQ-7 es específico para CO. Útil en detectores de incendio y fugas de gas.</p>
+        <div class="comp-pins"><span class="pin-tag">A0→Analógico</span><span class="pin-tag">D0→Digital</span><span class="pin-tag">VCC→5V</span><span class="pin-tag">GND</span></div>
+      </div>
+    </div>
+
+    <div class="comp-card">
+      <div class="comp-card-top">
+        <div class="comp-icon-wrap bg-teal">🌊</div>
+        <p class="comp-name">Sensor de Suelo</p>
+        <span class="comp-tag">Humedad de Tierra</span>
+      </div>
+      <div class="comp-card-body">
+        <p class="comp-desc">Mide la humedad del suelo por conductividad eléctrica entre dos electrodos. Perfecto para riego automático de plantas. Lectura analógica: 0 = seco, 1023 = muy húmedo.</p>
+        <div class="comp-pins"><span class="pin-tag">A0→Analógico</span><span class="pin-tag">VCC→5V</span><span class="pin-tag">GND</span><span class="pin-tag">Analógico</span></div>
+      </div>
+    </div>
+
+    <div class="comp-card">
+      <div class="comp-card-top">
+        <div class="comp-icon-wrap bg-purple">💓</div>
+        <p class="comp-name">KY-039 / MAX30100</p>
+        <span class="comp-tag">Sensor de Pulso</span>
+      </div>
+      <div class="comp-card-body">
+        <p class="comp-desc">Mide el ritmo cardíaco por fotopletismografía (luz que pasa por el dedo). El MAX30100 también mide oxígeno en sangre (SpO2). Usado en wearables y proyectos médicos.</p>
+        <div class="comp-pins"><span class="pin-tag">SDA→A4</span><span class="pin-tag">SCL→A5</span><span class="pin-tag">INT→D2</span><span class="pin-tag">I2C</span></div>
+      </div>
+    </div>
+
+    <div class="comp-card">
+      <div class="comp-card-top">
+        <div class="comp-icon-wrap bg-yellow">📡</div>
+        <p class="comp-name">TCRT5000</p>
+        <span class="comp-tag">Sensor IR de Línea</span>
+      </div>
+      <div class="comp-card-body">
+        <p class="comp-desc">Sensor infrarrojo reflectivo que detecta si hay una línea negra sobre fondo blanco. Imprescindible en robots seguidores de línea y detección de objetos cercanos.</p>
+        <div class="comp-pins"><span class="pin-tag">A0→Analógico</span><span class="pin-tag">D0→Digital</span><span class="pin-tag">VCC→5V</span><span class="pin-tag">GND</span></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ─── 04 ACTUADORES ──────────── -->
+  <div class="s-head"><span class="s-num">04</span><h2 class="s-title"><span>Actuadores</span> · Arduino actúa sobre el mundo</h2></div>
+  <p class="article-p">Los actuadores convierten las señales eléctricas de Arduino en <strong>acciones físicas</strong>: luz, movimiento, sonido. Son la respuesta a lo que detectan los sensores.</p>
+
+  <div class="comp-grid">
+
+    <div class="comp-card">
+      <div class="comp-card-top">
+        <div class="comp-icon-wrap bg-yellow">💡</div>
+        <p class="comp-name">LED / LED RGB</p>
+        <span class="comp-tag">Iluminación</span>
+      </div>
+      <div class="comp-card-body">
+        <p class="comp-desc">El componente más básico de Arduino. Con PWM puedes controlar el brillo (0-255). El LED RGB tiene 3 colores (rojo, verde, azul) que combinados crean cualquier color.</p>
+        <div class="comp-pins"><span class="pin-tag">Ánodo→D13</span><span class="pin-tag">220Ω resistor</span><span class="pin-tag">Cátodo→GND</span></div>
+      </div>
+    </div>
+
+    <div class="comp-card">
+      <div class="comp-card-top">
+        <div class="comp-icon-wrap bg-blue">⚙️</div>
+        <p class="comp-name">Servo Motor SG90</p>
+        <span class="comp-tag">Movimiento Angular</span>
+      </div>
+      <div class="comp-card-body">
+        <p class="comp-desc">Motor que gira a posiciones precisas de 0° a 180°. Controlado con señal PWM. Ideal para brazos robóticos, timones de barcos RC y sistemas de apertura automática.</p>
+        <div class="comp-pins"><span class="pin-tag">Signal→D9~</span><span class="pin-tag">VCC→5V</span><span class="pin-tag">GND</span><span class="pin-tag">PWM</span></div>
+      </div>
+    </div>
+
+    <div class="comp-card">
+      <div class="comp-card-top">
+        <div class="comp-icon-wrap bg-teal">🔊</div>
+        <p class="comp-name">Buzzer Piezoeléctrico</p>
+        <span class="comp-tag">Sonido y Alertas</span>
+      </div>
+      <div class="comp-card-body">
+        <p class="comp-desc">Genera tonos y melodías simples. Con la función <code>tone()</code> puedes definir la frecuencia y duración. Perfecto para alarmas, notificaciones y pequeños proyectos musicales.</p>
+        <div class="comp-pins"><span class="pin-tag">Positivo→D8</span><span class="pin-tag">Negativo→GND</span><span class="pin-tag">tone()</span></div>
+      </div>
+    </div>
+
+    <div class="comp-card">
+      <div class="comp-card-top">
+        <div class="comp-icon-wrap bg-orange">🌀</div>
+        <p class="comp-name">Motor DC + L298N</p>
+        <span class="comp-tag">Movimiento Continuo</span>
+      </div>
+      <div class="comp-card-body">
+        <p class="comp-desc">Motor de corriente directa para movimiento continuo. El módulo L298N permite controlar dirección y velocidad de 2 motores simultáneamente. Esencial en robots con ruedas.</p>
+        <div class="comp-pins"><span class="pin-tag">IN1→D2</span><span class="pin-tag">IN2→D3</span><span class="pin-tag">ENA→D9~</span><span class="pin-tag">12V ext.</span></div>
+      </div>
+    </div>
+
+    <div class="comp-card">
+      <div class="comp-card-top">
+        <div class="comp-icon-wrap bg-purple">📺</div>
+        <p class="comp-name">LCD 16x2 con I2C</p>
+        <span class="comp-tag">Pantalla de Texto</span>
+      </div>
+      <div class="comp-card-body">
+        <p class="comp-desc">Pantalla de cristal líquido con 2 filas de 16 caracteres. El módulo I2C reduce los cables a solo 4. Ideal para mostrar datos de sensores, menús y estados del sistema.</p>
+        <div class="comp-pins"><span class="pin-tag">SDA→A4</span><span class="pin-tag">SCL→A5</span><span class="pin-tag">VCC→5V</span><span class="pin-tag">I2C 0x27</span></div>
+      </div>
+    </div>
+
+    <div class="comp-card">
+      <div class="comp-card-top">
+        <div class="comp-icon-wrap bg-red">💧</div>
+        <p class="comp-name">Bomba de Agua Mini</p>
+        <span class="comp-tag">Control de Fluidos</span>
+      </div>
+      <div class="comp-card-body">
+        <p class="comp-desc">Mini bomba sumergible de 3-5V controlada con un transistor o relé desde Arduino. Usada en riegos automáticos, fuentes decorativas y sistemas hidropónicos.</p>
+        <div class="comp-pins"><span class="pin-tag">Relé→D7</span><span class="pin-tag">5V externo</span><span class="pin-tag">GND común</span></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ─── 05 MÓDULOS DE COMUNICACIÓN ── -->
+  <div class="s-head"><span class="s-num">05</span><h2 class="s-title">Módulos de <span>Comunicación</span></h2></div>
+  <p class="article-p">Estos módulos permiten que Arduino se <strong>conecte con el mundo exterior</strong>: internet, Bluetooth, WiFi, radiofrecuencia y GPS.</p>
+
+  <div class="comp-grid">
+
+    <div class="comp-card">
+      <div class="comp-card-top">
+        <div class="comp-icon-wrap bg-blue">📶</div>
+        <p class="comp-name">HC-05 / HC-06</p>
+        <span class="comp-tag">Bluetooth</span>
+      </div>
+      <div class="comp-card-body">
+        <p class="comp-desc">Módulo Bluetooth clásico para comunicación inalámbrica de corto alcance (hasta 10m). Permite controlar Arduino desde un smartphone con una app. HC-05 es maestro/esclavo; HC-06 solo esclavo.</p>
+        <div class="comp-pins"><span class="pin-tag">TX→D10</span><span class="pin-tag">RX→D11</span><span class="pin-tag">VCC→5V</span><span class="pin-tag">SoftSerial</span></div>
+      </div>
+    </div>
+
+    <div class="comp-card">
+      <div class="comp-card-top">
+        <div class="comp-icon-wrap bg-teal">🌐</div>
+        <p class="comp-name">ESP8266 / ESP32</p>
+        <span class="comp-tag">WiFi e IoT</span>
+      </div>
+      <div class="comp-card-body">
+        <p class="comp-desc">Módulo WiFi que conecta Arduino a internet. El ESP8266 tiene WiFi; el ESP32 añade Bluetooth. Permiten enviar datos a servidores, controlar desde cualquier parte del mundo y crear IoT.</p>
+        <div class="comp-pins"><span class="pin-tag">TX→RX</span><span class="pin-tag">RX→TX</span><span class="pin-tag">VCC→3.3V</span><span class="pin-tag">AT Commands</span></div>
+      </div>
+    </div>
+
+    <div class="comp-card">
+      <div class="comp-card-top">
+        <div class="comp-icon-wrap bg-green">📻</div>
+        <p class="comp-name">nRF24L01</p>
+        <span class="comp-tag">Radio Frecuencia</span>
+      </div>
+      <div class="comp-card-body">
+        <p class="comp-desc">Módulo de radio de 2.4 GHz con alcance de hasta 100m (con antena hasta 1km). Ideal para comunicación entre dos o más Arduinos sin necesidad de WiFi ni internet. Usa SPI.</p>
+        <div class="comp-pins"><span class="pin-tag">MOSI→D11</span><span class="pin-tag">MISO→D12</span><span class="pin-tag">SCK→D13</span><span class="pin-tag">SPI</span></div>
+      </div>
+    </div>
+
+    <div class="comp-card">
+      <div class="comp-card-top">
+        <div class="comp-icon-wrap bg-purple">📍</div>
+        <p class="comp-name">NEO-6M GPS</p>
+        <span class="comp-tag">Localización GPS</span>
+      </div>
+      <div class="comp-card-body">
+        <p class="comp-desc">Módulo GPS que obtiene coordenadas de latitud, longitud y altitud vía satélite. Útil en rastreadores de vehículos, drones, sistemas de navegación y registros de rutas.</p>
+        <div class="comp-pins"><span class="pin-tag">TX→D4</span><span class="pin-tag">RX→D3</span><span class="pin-tag">VCC→5V</span><span class="pin-tag">NMEA Protocol</span></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ─── 06 SHIELDS ────────────────── -->
+  <div class="s-head"><span class="s-num">06</span><h2 class="s-title"><span>Shields</span> · Expansiones para Arduino</h2></div>
+  <p class="article-p">Los <strong>shields</strong> son placas de expansión que se apilan directamente sobre Arduino para añadir funcionalidades completas sin cableado extra.</p>
+
+  <div class="comp-grid">
+    <div class="comp-card">
+      <div class="comp-card-top">
+        <div class="comp-icon-wrap bg-blue">🌐</div>
+        <p class="comp-name">Ethernet Shield W5100</p>
+        <span class="comp-tag">Conexión a Red</span>
+      </div>
+      <div class="comp-card-body">
+        <p class="comp-desc">Añade conectividad Ethernet (cable de red) a Arduino UNO. Permite crear servidores web, clientes HTTP y conectarse a bases de datos. Incluye slot para tarjeta SD.</p>
+        <div class="comp-pins"><span class="pin-tag">SPI integrado</span><span class="pin-tag">SD Card</span><span class="pin-tag">RJ45</span></div>
+      </div>
+    </div>
+    <div class="comp-card">
+      <div class="comp-card-top">
+        <div class="comp-icon-wrap bg-orange">🔌</div>
+        <p class="comp-name">Motor Shield L293D</p>
+        <span class="comp-tag">Control de Motores</span>
+      </div>
+      <div class="comp-card-body">
+        <p class="comp-desc">Controla hasta 4 motores DC o 2 motores paso a paso. Alimentación externa para los motores. Base oficial de muchos robots Arduino con ruedas.</p>
+        <div class="comp-pins"><span class="pin-tag">4 motores DC</span><span class="pin-tag">2 steppers</span><span class="pin-tag">Ext. power</span></div>
+      </div>
+    </div>
+    <div class="comp-card">
+      <div class="comp-card-top">
+        <div class="comp-icon-wrap bg-purple">🗂️</div>
+        <p class="comp-name">SD Card Shield</p>
+        <span class="comp-tag">Almacenamiento</span>
+      </div>
+      <div class="comp-card-body">
+        <p class="comp-desc">Permite leer y escribir en tarjetas microSD. Ideal para registrar datos de sensores (data logging), reproducir archivos de audio y almacenar configuraciones.</p>
+        <div class="comp-pins"><span class="pin-tag">MOSI→D11</span><span class="pin-tag">MISO→D12</span><span class="pin-tag">SCK→D13</span><span class="pin-tag">CS→D4</span></div>
+      </div>
+    </div>
+    <div class="comp-card">
+      <div class="comp-card-top">
+        <div class="comp-icon-wrap bg-teal">📟</div>
+        <p class="comp-name">TFT Touchscreen</p>
+        <span class="comp-tag">Pantalla Táctil</span>
+      </div>
+      <div class="comp-card-body">
+        <p class="comp-desc">Pantalla a color de 2.4" con panel táctil resistivo. Permite crear interfaces gráficas con botones, gráficas y menús. Se comunica por SPI con Arduino MEGA.</p>
+        <div class="comp-pins"><span class="pin-tag">SPI</span><span class="pin-tag">240x320 px</span><span class="pin-tag">Color 16-bit</span><span class="pin-tag">Touch</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── 07 CÓDIGO DE EJEMPLO ──────── -->
+  <div class="s-head"><span class="s-num">07</span><h2 class="s-title">Código de <span>Ejemplo</span></h2></div>
+  <p class="article-p">Veamos cómo se programa Arduino. El lenguaje es C++ simplificado con dos funciones obligatorias: <code>setup()</code> que se ejecuta una vez al inicio, y <code>loop()</code> que se repite indefinidamente.</p>
+
+  <div class="code-box">
+    <div class="code-top"><div class="cd cd-r"></div><div class="cd cd-y"></div><div class="cd cd-g"></div><span class="code-label">sensor_temp.ino · DHT11 + LCD</span></div>
+    <pre><span class="cm">// Estación de clima con DHT11 y pantalla LCD</span>
+<span class="kw">#include</span> <span class="str">&lt;DHT.h&gt;</span>
+<span class="kw">#include</span> <span class="str">&lt;LiquidCrystal_I2C.h&gt;</span>
+
+<span class="cm">// Definir pines y objetos</span>
+<span class="ty">DHT</span> dht(<span class="num">2</span>, DHT11);                 <span class="cm">// sensor en pin D2</span>
+<span class="ty">LiquidCrystal_I2C</span> lcd(<span class="num">0x27</span>,<span class="num">16</span>,<span class="num">2</span>); <span class="cm">// LCD 16x2 I2C</span>
+
+<span class="kw">void</span> <span class="fn">setup</span>() {
+  dht.<span class="fn">begin</span>();        <span class="cm">// iniciar sensor</span>
+  lcd.<span class="fn">init</span>();          <span class="cm">// iniciar pantalla</span>
+  lcd.<span class="fn">backlight</span>();     <span class="cm">// encender luz LCD</span>
+}
+
+<span class="kw">void</span> <span class="fn">loop</span>() {
+  <span class="cm">// Leer temperatura y humedad</span>
+  <span class="kw">float</span> temp = dht.<span class="fn">readTemperature</span>();
+  <span class="kw">float</span> hum  = dht.<span class="fn">readHumidity</span>();
+
+  <span class="cm">// Mostrar en LCD</span>
+  lcd.<span class="fn">setCursor</span>(<span class="num">0</span>, <span class="num">0</span>);
+  lcd.<span class="fn">print</span>(<span class="str">"Temp: "</span>);
+  lcd.<span class="fn">print</span>(temp);
+  lcd.<span class="fn">print</span>(<span class="str">" C"</span>);
+
+  lcd.<span class="fn">setCursor</span>(<span class="num">0</span>, <span class="num">1</span>);
+  lcd.<span class="fn">print</span>(<span class="str">"Hum:  "</span>);
+  lcd.<span class="fn">print</span>(hum);
+  lcd.<span class="fn">print</span>(<span class="str">" %"</span>);
+
+  <span class="fn">delay</span>(<span class="num">2000</span>);  <span class="cm">// esperar 2 segundos</span>
+}</pre>
+  </div>
+
+  <!-- ─── 08 PROYECTOS SUGERIDOS ────── -->
+  <div class="s-head"><span class="s-num">08</span><h2 class="s-title">Proyectos <span>Sugeridos</span></h2></div>
+  <p class="article-p">Con los componentes estudiados puedes construir estos proyectos progresivos, del más sencillo al más complejo:</p>
+
+  <div class="project-grid">
+    <div class="project-card">
+      <div class="project-icon">🌡️</div>
+      <p class="project-name">Estación Meteorológica</p>
+      <p class="project-desc">Muestra temperatura, humedad y calidad del aire en una pantalla LCD en tiempo real.</p>
+      <div class="project-parts"><span class="project-part">DHT22</span><span class="project-part">MQ-2</span><span class="project-part">LCD I2C</span><span class="project-part">Fácil</span></div>
+    </div>
+    <div class="project-card">
+      <div class="project-icon">🤖</div>
+      <p class="project-name">Robot Seguidor de Línea</p>
+      <p class="project-desc">Robot con 2 motores que sigue una línea negra sobre el suelo usando sensores IR.</p>
+      <div class="project-parts"><span class="project-part">TCRT5000 x2</span><span class="project-part">L298N</span><span class="project-part">Motores DC</span><span class="project-part">Medio</span></div>
+    </div>
+    <div class="project-card">
+      <div class="project-icon">🔐</div>
+      <p class="project-name">Cerradura Inteligente</p>
+      <p class="project-desc">Cerradura controlada por teclado numérico que activa un servo al ingresar la contraseña correcta.</p>
+      <div class="project-parts"><span class="project-part">Keypad 4x4</span><span class="project-part">Servo SG90</span><span class="project-part">LCD</span><span class="project-part">Medio</span></div>
+    </div>
+    <div class="project-card">
+      <div class="project-icon">🌱</div>
+      <p class="project-name">Riego Automático</p>
+      <p class="project-desc">Sistema que activa una bomba de agua cuando el suelo está seco, con monitoreo por app Bluetooth.</p>
+      <div class="project-parts"><span class="project-part">Suelo</span><span class="project-part">HC-05</span><span class="project-part">Bomba</span><span class="project-part">Avanzado</span></div>
+    </div>
+    <div class="project-card">
+      <div class="project-icon">🚗</div>
+      <p class="project-name">Auto Evita Obstáculos</p>
+      <p class="project-desc">Robot que detecta obstáculos con ultrasonido y cambia de dirección automáticamente.</p>
+      <div class="project-parts"><span class="project-part">HC-SR04</span><span class="project-part">Servo</span><span class="project-part">L298N</span><span class="project-part">Avanzado</span></div>
+    </div>
+    <div class="project-card">
+      <div class="project-icon">📡</div>
+      <p class="project-name">Monitor IoT con WiFi</p>
+      <p class="project-desc">Envía datos de sensores a internet y los visualiza en un dashboard desde cualquier dispositivo.</p>
+      <div class="project-parts"><span class="project-part">ESP8266</span><span class="project-part">DHT22</span><span class="project-part">ThingSpeak</span><span class="project-part">Experto</span></div>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+    <div class="quiz-box">
+    <p class="quiz-title">🧪 Mini Quiz · ¿Qué aprendiste?</p>
+    <div class="quiz-progress" id="quiz-progress">
+      <span class="quiz-dot active"></span>
+      <span class="quiz-dot"></span>
+      <span class="quiz-dot"></span>
+      <span class="quiz-dot"></span>
+      <span class="quiz-dot"></span>
+    </div>
+    <p class="quiz-q" id="quiz-question">¿Qué microcontrolador utiliza la placa Arduino UNO R3?</p>
+    <div class="quiz-options" id="quiz-options">
+      <button class="quiz-opt" onclick="checkAnswer(this, false)">ESP32</button>
+      <button class="quiz-opt" onclick="checkAnswer(this, false)">Raspberry Pi</button>
+      <button class="quiz-opt" onclick="checkAnswer(this, true)">ATmega328P</button>
+      <button class="quiz-opt" onclick="checkAnswer(this, false)">Intel Core i5</button>
+    </div>
+    <p class="quiz-feedback" id="quiz-feedback"></p>
+    <button class="quiz-next" id="quiz-next" onclick="nextQuestion()" style="display:none;">Siguiente pregunta →</button>
+  </div>
+
+  <div class="divider"></div>
+
+</article>
+
+<footer>Portafolio · Cultura Digital 2 &nbsp;·&nbsp; <span>Héctor Gómez</span> &nbsp;·&nbsp; 2026</footer>
+
+<script>
+  // ── CIRCUIT TRACE PARTICLES ──────────────────────
+  const canvas = document.getElementById('hero-canvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, P = [];
+  function resize(){ W=canvas.width=canvas.offsetWidth; H=canvas.height=canvas.offsetHeight; }
+  window.addEventListener('resize',()=>{resize();init();});resize();
+  const C=['rgba(0,135,138,','rgba(39,174,39,','rgba(0,180,184,'];
+  const r=(a,b)=>Math.random()*(b-a)+a;
+  const cp=()=>({x:r(0,W),y:r(0,H),vx:r(-.2,.2),vy:r(-.2,.2),ra:r(.8,2),al:r(.1,.4),col:C[Math.floor(Math.random()*C.length)],pu:r(0,Math.PI*2),ps:r(.006,.02)});
+  function init(){P=Array.from({length:Math.min(Math.floor(W*H/10000),70)},cp);}init();
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    // draw circuit-style connections (right angles)
+    for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){
+      const dx=P[i].x-P[j].x,dy=P[i].y-P[j].y,d=Math.sqrt(dx*dx+dy*dy);
+      if(d<90){
+        const alpha=(1-d/90)*.08;
+        ctx.beginPath();
+        ctx.moveTo(P[i].x,P[i].y);
+        // L-shaped trace
+        ctx.lineTo(P[i].x,P[j].y);
+        ctx.lineTo(P[j].x,P[j].y);
+        ctx.strokeStyle=`rgba(0,135,138,${alpha})`;
+        ctx.lineWidth=.5;
+        ctx.stroke();
+      }
+    }
+    P.forEach(p=>{
+      p.pu+=p.ps;
+      const ra=p.ra+Math.sin(p.pu)*.3,al=p.al*(.7+.3*Math.sin(p.pu));
+      ctx.beginPath();ctx.arc(p.x,p.y,ra,0,Math.PI*2);
+      ctx.fillStyle=p.col+al+')';ctx.fill();
+      p.x+=p.vx;p.y+=p.vy;
+      if(p.x<-10)p.x=W+10;if(p.x>W+10)p.x=-10;
+      if(p.y<-10)p.y=H+10;if(p.y>H+10)p.y=-10;
+    });
+    requestAnimationFrame(draw);}draw();
+
+  // ── PROGRESS BAR ─────────────────────────────────
+  const bar=document.getElementById('progress-bar');
+  window.addEventListener('scroll',()=>{const t=window.scrollY,d=document.documentElement.scrollHeight-window.innerHeight;bar.style.width=(t/d*100)+'%';});
+
+  // ── QUIZ COMPLETO ─────────────────────────────
+  const quizData = [
+    {
+      question: "¿Qué microcontrolador utiliza la placa Arduino UNO R3?",
+      options: ["ESP32", "Raspberry Pi", "ATmega328P", "Intel Core i5"],
+      correct: 2,
+      feedback: "¡Correcto! El Arduino UNO R3 utiliza el microcontrolador ATmega328P como su cerebro principal."
+    },
+    {
+      question: "¿Cuántos pines digitales tiene el Arduino UNO R3?",
+      options: ["6 pines", "10 pines", "14 pines", "20 pines"],
+      correct: 2,
+      feedback: "¡Correcto! El Arduino UNO tiene 14 pines digitales, de los cuales 6 pueden generar señales PWM (modulación por ancho de pulso)."
+    },
+    {
+      question: "¿Qué sensor usarías para medir la distancia a un objeto sin tocarlo?",
+      options: ["DHT11", "PIR HC-SR501", "HC-SR04", "MQ-2"],
+      correct: 2,
+      feedback: "¡Correcto! El HC-SR04 es un sensor ultrasónico que mide distancias de 2 a 400 cm usando ondas de sonido de alta frecuencia."
+    },
+    {
+      question: "¿Qué tipo de pines se usan para leer sensores con valores continuos como temperatura o luz?",
+      options: ["Pines digitales", "Pines analógicos", "Pines PWM", "Pines I2C"],
+      correct: 1,
+      feedback: "¡Correcto! Los pines analógicos (A0–A5) leen valores continuos de 0 a 1023, ideales para sensores como temperatura, luz o humedad."
+    },
+    {
+      question: "¿Qué es un Shield en el ecosistema Arduino?",
+      options: ["Un sensor de proximidad", "Una placa de expansión que se apila sobre Arduino", "Un tipo de motor", "Un protocolo de comunicación"],
+      correct: 1,
+      feedback: "¡Correcto! Los shields son placas de expansión que se apilan directamente sobre Arduino para añadir funcionalidades como Ethernet, control de motores o pantallas táctiles."
+    }
+  ];
+
+  let currentQuestion = 0;
+  let score = 0;
+
+  function checkAnswer(btn, isCorrect) {
+    const opts = document.querySelectorAll('.quiz-opt');
+    const fb = document.getElementById('quiz-feedback');
+    const nextBtn = document.getElementById('quiz-next');
+    const dots = document.querySelectorAll('.quiz-dot');
+
+    opts.forEach(o => o.disabled = true);
+    dots[currentQuestion].classList.remove('active');
+    dots[currentQuestion].classList.add('answered');
+
+    if (isCorrect) {
+      btn.classList.add('correct');
+      fb.textContent = quizData[currentQuestion].feedback;
+      fb.style.color = '#52c990';
+      score++;
+    } else {
+      btn.classList.add('wrong');
+      const correctIndex = quizData[currentQuestion].correct;
+      opts[correctIndex].classList.add('correct');
+      fb.textContent = '❌ No exactamente. ' + quizData[currentQuestion].feedback;
+      fb.style.color = '#e05252';
+    }
+
+    fb.classList.add('show');
+
+    if (currentQuestion < quizData.length - 1) {
+      nextBtn.style.display = 'inline-block';
+    } else {
+      nextBtn.textContent = 'Ver resultado final 🏆';
+      nextBtn.style.display = 'inline-block';
+    }
+  }
+
+  function nextQuestion() {
+    currentQuestion++;
+
+    if (currentQuestion >= quizData.length) {
+      showFinalResult();
+      return;
+    }
+
+    const q = quizData[currentQuestion];
+    document.getElementById('quiz-question').textContent = q.question;
+
+    const optsContainer = document.getElementById('quiz-options');
+    optsContainer.innerHTML = '';
+    q.options.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'quiz-opt';
+      btn.textContent = opt;
+      btn.onclick = function() { checkAnswer(this, i === q.correct); };
+      optsContainer.appendChild(btn);
+    });
+
+    document.getElementById('quiz-feedback').classList.remove('show');
+    document.getElementById('quiz-next').style.display = 'none';
+
+    const dots = document.querySelectorAll('.quiz-dot');
+    if (dots[currentQuestion]) dots[currentQuestion].classList.add('active');
+  }
+
+  function showFinalResult() {
+    const percentage = Math.round((score / quizData.length) * 100);
+    let message = '';
+    if (percentage === 100) message = '🎉 ¡Perfecto! Dominas los componentes del Arduino.';
+    else if (percentage >= 80) message = '👏 ¡Muy bien! Tienes una buena base sobre Arduino.';
+    else if (percentage >= 60) message = '👍 ¡Bien hecho! Pero aún puedes aprender más sobre Arduino.';
+    else message = '📚 Sigue estudiando los componentes de Arduino, ¡tú puedes mejorar!';
+
+    document.querySelector('.quiz-box').innerHTML = `
+      <p class="quiz-title">🏆 Resultado Final</p>
+      <p style="font-size:3rem;font-family:'Syne',sans-serif;color:white;text-align:center;margin:1rem 0;">${score}/${quizData.length}</p>
+      <p style="font-size:1.1rem;color:rgba(255,255,255,.7);text-align:center;margin-bottom:1.5rem;">${percentage}% de aciertos</p>
+      <p style="font-size:.9rem;color:rgba(255,255,255,.5);text-align:center;">${message}</p>
+      <button class="quiz-next" onclick="location.reload()" style="display:block;margin:1.5rem auto 0;">Reintentar quiz ↻</button>
+    `;
+  }
+</script>
+</body>
+</html>

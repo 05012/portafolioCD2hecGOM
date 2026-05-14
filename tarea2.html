@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tarea 2 · Lenguajes de Programación y Diseño</title>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --royal-blue:#1a3fa0; --royal-blue-dark:#0f2870; --royal-blue-light:#2756d4;
+      --red:#c0211b; --red-light:#e02a23; --white:#f8f9ff; --off-white:#edf0fb; --dark:#060e2a;
+    }
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+    html{scroll-behavior:smooth;}
+    body{font-family:'DM Sans',sans-serif;background:var(--white);color:var(--royal-blue-dark);overflow-x:hidden;}
+
+    .nav-back{position:fixed;top:1.4rem;left:1.6rem;z-index:100;display:flex;align-items:center;gap:8px;font-family:'DM Sans',sans-serif;font-size:.72rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.8);text-decoration:none;padding:.5rem 1.1rem .5rem .85rem;border:1px solid rgba(255,255,255,.2);border-radius:100px;background:rgba(15,40,112,.6);backdrop-filter:blur(12px);transition:all .25s ease;animation:fadeDown .7s .3s ease both;}
+    .nav-back:hover{background:rgba(192,33,27,.45);color:#fff;transform:translateX(-3px);}
+    .nav-back:hover svg{transform:translateX(-3px);}
+    .nav-back svg{transition:transform .2s ease;}
+    @keyframes fadeDown{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+
+    /* HERO */
+    .hero{position:relative;height:100vh;min-height:580px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:var(--dark);}
+    .hero-dots{position:absolute;inset:0;background-image:radial-gradient(rgba(39,86,212,.3) 1px,transparent 1px);background-size:30px 30px;animation:dotsShift 22s linear infinite;pointer-events:none;}
+    @keyframes dotsShift{from{background-position:0 0}to{background-position:30px 30px}}
+    #hero-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;}
+    .hero-glow{position:absolute;width:900px;height:900px;border-radius:50%;background:radial-gradient(circle,rgba(26,63,160,.25) 0%,rgba(192,33,27,.08) 55%,transparent 70%);top:50%;left:50%;transform:translate(-50%,-50%);animation:glowBreathe 5s ease-in-out infinite;pointer-events:none;z-index:1;}
+    @keyframes glowBreathe{0%,100%{transform:translate(-50%,-50%) scale(1);opacity:.8}50%{transform:translate(-50%,-50%) scale(1.1);opacity:1}}
+    .code-bg{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden;}
+    .code-line{position:absolute;font-family:'JetBrains Mono',monospace;font-size:.6rem;color:rgba(39,86,212,.15);white-space:nowrap;animation:codeFloat linear infinite;}
+    @keyframes codeFloat{from{transform:translateY(105vh);opacity:0}8%{opacity:1}92%{opacity:1}to{transform:translateY(-8vh);opacity:0}}
+    .h-scan{position:absolute;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(192,33,27,.35),transparent);pointer-events:none;z-index:3;animation:scanPulse 4s ease-in-out infinite;}
+    .h-scan:nth-child(1){top:28%}.h-scan:nth-child(2){top:72%;animation-delay:2s}
+    @keyframes scanPulse{0%,100%{opacity:.25}50%{opacity:.7}}
+    .hc{position:absolute;width:55px;height:55px;pointer-events:none;z-index:4;animation:fadeDown 1s ease both;opacity:0;}
+    .hc-tl{top:24px;left:36px;border-top:2px solid rgba(192,33,27,.6);border-left:2px solid rgba(192,33,27,.6);animation-delay:.8s}
+    .hc-tr{top:24px;right:36px;border-top:2px solid rgba(39,86,212,.5);border-right:2px solid rgba(39,86,212,.5);animation-delay:1s}
+    .hc-bl{bottom:24px;left:36px;border-bottom:2px solid rgba(39,86,212,.5);border-left:2px solid rgba(39,86,212,.5);animation-delay:1.2s}
+    .hc-br{bottom:24px;right:36px;border-bottom:2px solid rgba(192,33,27,.6);border-right:2px solid rgba(192,33,27,.6);animation-delay:1.4s}
+    .hero-content{position:relative;z-index:10;text-align:center;padding:2rem;}
+    .hero-eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:.65rem;font-weight:500;letter-spacing:.3em;text-transform:uppercase;color:var(--red-light);margin-bottom:1.4rem;opacity:0;animation:fadeUp .7s .5s ease forwards;}
+    .hero-eyebrow span{display:inline-block;width:26px;height:1.5px;background:var(--red-light);}
+    .hero-title{font-family:'Syne',sans-serif;font-size:clamp(2.6rem,7vw,5.8rem);font-weight:800;line-height:1.0;color:var(--white);letter-spacing:-.03em;opacity:0;animation:fadeUp .9s .7s ease forwards;}
+    .hero-title .r{color:var(--red-light)}.hero-title .b{color:#5b8fff}
+    .hero-sub{font-family:'JetBrains Mono',monospace;font-size:.8rem;color:rgba(91,143,255,.65);margin-top:1.1rem;opacity:0;animation:fadeUp .7s 1s ease forwards;}
+    .hero-meta{display:flex;align-items:center;justify-content:center;gap:1.5rem;margin-top:1.8rem;opacity:0;animation:fadeUp .7s 1.2s ease forwards;}
+    .hero-meta-item{font-size:.7rem;color:rgba(255,255,255,.35);letter-spacing:.08em;display:flex;align-items:center;gap:6px;}
+    .hero-meta-item:not(:first-child)::before{content:'';width:4px;height:4px;border-radius:50%;background:var(--red);}
+    .progress-bar{position:absolute;bottom:0;left:0;height:3px;width:0%;background:linear-gradient(90deg,var(--red),var(--royal-blue-light));z-index:20;transition:width .1s linear;}
+
+    /* ARTICLE */
+    .article-body{max-width:860px;margin:0 auto;padding:5rem 2rem 6rem;}
+    .article-intro{font-family:'Syne',sans-serif;font-size:clamp(1rem,2.2vw,1.3rem);font-weight:600;line-height:1.65;color:var(--royal-blue);border-left:3px solid var(--red);padding-left:1.5rem;margin-bottom:3.5rem;}
+
+    .section-header{display:flex;align-items:center;gap:1rem;margin:4rem 0 2rem;padding-bottom:1rem;border-bottom:1px solid rgba(26,63,160,.1);}
+    .section-num{font-family:'JetBrains Mono',monospace;font-size:.65rem;font-weight:600;letter-spacing:.15em;color:var(--red);background:rgba(192,33,27,.06);border:1px solid rgba(192,33,27,.2);padding:.3rem .7rem;border-radius:6px;flex-shrink:0;}
+    .section-title{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;color:var(--royal-blue-dark);letter-spacing:-.02em;}
+    .section-title span{color:var(--red);}
+    .section-desc{font-size:.9rem;font-weight:300;line-height:1.8;color:#4a5a7a;margin-bottom:2rem;}
+
+    /* LANGUAGE BLOCK */
+    .lang-block{background:var(--white);border:1px solid rgba(26,63,160,.09);border-radius:18px;margin-bottom:2rem;overflow:hidden;box-shadow:0 4px 24px rgba(26,63,160,.06);transition:box-shadow .3s ease;}
+    .lang-block:hover{box-shadow:0 10px 40px rgba(26,63,160,.12);}
+    .lang-block-header{display:flex;align-items:center;gap:1.2rem;padding:1.4rem 1.8rem;border-bottom:1px solid rgba(26,63,160,.07);}
+    .lang-logo{width:52px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;}
+    .lang-logo svg{width:38px;height:38px;}
+    .lang-info{flex:1;}
+    .lang-name{font-family:'Syne',sans-serif;font-size:1.05rem;font-weight:800;color:var(--royal-blue-dark);margin-bottom:.2rem;}
+    .lang-type{font-size:.62rem;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:rgba(60,80,120,.5);}
+    .lang-year{font-family:'JetBrains Mono',monospace;font-size:.65rem;color:rgba(60,80,120,.4);border:1px solid rgba(26,63,160,.1);padding:.25rem .7rem;border-radius:6px;}
+    .lang-body{padding:1.4rem 1.8rem;}
+    .lang-desc{font-size:.88rem;font-weight:300;line-height:1.8;color:#4a5a7a;margin-bottom:1.2rem;}
+    .lang-uses{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.4rem;}
+    .lang-use{font-size:.62rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;padding:.28rem .8rem;border-radius:100px;background:rgba(26,63,160,.07);color:var(--royal-blue);border:1px solid rgba(26,63,160,.12);}
+
+    /* CODE BOX */
+    .code-box{background:#0d1b3e;border-radius:10px;overflow:hidden;border:1px solid rgba(39,86,212,.18);}
+    .code-box-top{display:flex;align-items:center;gap:6px;padding:.6rem 1rem;background:rgba(255,255,255,.03);border-bottom:1px solid rgba(255,255,255,.05);}
+    .cd{width:9px;height:9px;border-radius:50%;}
+    .cd-r{background:#ff5f57}.cd-y{background:#ffbd2e}.cd-g{background:#28c840}
+    .code-lang-label{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:.58rem;color:rgba(255,255,255,.25);letter-spacing:.1em;}
+    .code-box pre{padding:1rem 1.2rem;font-family:'JetBrains Mono',monospace;font-size:.78rem;line-height:1.75;color:#a8c4ff;overflow-x:auto;tab-size:2;}
+    .kw{color:#e05252}.fn{color:#5b8fff}.str{color:#52c990}.cm{color:rgba(255,255,255,.22);font-style:italic}.num{color:#f5a623}
+    .tag{color:#e05252}.attr{color:#5b8fff}.val{color:#52c990}.sel{color:#f5a623}.prop{color:#5b8fff}.pval{color:#52c990}.ty{color:#c792ea}
+
+    .article-divider{height:1px;background:linear-gradient(90deg,transparent,rgba(26,63,160,.15),transparent);margin:3.5rem 0;}
+    .btn-back-bottom{display:inline-flex;align-items:center;gap:8px;font-family:'DM Sans',sans-serif;font-size:.78rem;font-weight:500;letter-spacing:.08em;color:var(--white);background:var(--royal-blue);padding:.7rem 1.5rem;border-radius:10px;text-decoration:none;transition:background .2s,transform .15s;margin-top:2rem;}
+    .btn-back-bottom:hover{background:var(--red);transform:translateX(-3px);}
+    footer{background:var(--royal-blue-dark);color:rgba(255,255,255,.35);text-align:center;padding:2rem;font-size:.72rem;letter-spacing:.1em;}
+    footer span{color:var(--red-light);}
+
+    /* logo bg colors */
+    .logo-html{background:#fff3ee}.logo-css{background:#eef2ff}.logo-js{background:#fffce0}
+    .logo-php{background:#f0eeff}.logo-py{background:#eef8ff}.logo-java{background:#fff0ee}
+    .logo-cpp{background:#eef4ff}.logo-cs{background:#f0fff4}.logo-sass{background:#fff0f5}
+    .logo-svg{background:#efffef}.logo-css3{background:#e8f0ff}
+
+    /* Quiz */
+    .quiz-box{background:var(--royal-blue-dark);border-radius:16px;padding:2rem;margin:2.5rem 0;}
+    .quiz-title{font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;color:var(--white);margin-bottom:1.2rem;}
+    .quiz-q{font-size:.88rem;font-weight:300;color:rgba(255,255,255,.7);margin-bottom:1rem;line-height:1.6;}
+    .quiz-options{display:flex;flex-direction:column;gap:.6rem;}
+    .quiz-opt{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:.7rem 1rem;font-family:'DM Sans',sans-serif;font-size:.85rem;color:rgba(255,255,255,.7);cursor:pointer;transition:all .2s ease;text-align:left;}
+    .quiz-opt:hover{background:rgba(39,86,212,.25);border-color:rgba(39,86,212,.5);color:white;}
+    .quiz-opt.correct{background:rgba(26,122,74,.25);border-color:rgba(26,122,74,.5);color:#52c990;}
+    .quiz-opt.wrong{background:rgba(192,33,27,.2);border-color:rgba(192,33,27,.4);color:#e05252;}
+    .quiz-feedback{margin-top:.8rem;font-size:.8rem;color:rgba(255,255,255,.5);display:none;line-height:1.5;}
+    .quiz-feedback.show{display:block;}
+    .quiz-next{margin-top:1rem;background:var(--royal-blue-light);border:none;border-radius:8px;padding:.7rem 1.4rem;font-family:'DM Sans',sans-serif;font-size:.8rem;color:white;cursor:pointer;transition:all .2s ease;}
+    .quiz-next:hover{background:var(--red);}
+    .quiz-progress{display:flex;gap:.4rem;margin-bottom:1.2rem;}
+    .quiz-dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.15);}
+    .quiz-dot.active{background:var(--red-light);}
+    .quiz-dot.answered{background:#52c990;}
+  </style>
+</head>
+<body>
+
+<a href="index.html" class="nav-back">
+  <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M9 2L4 7l5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  volver al Portafolio
+</a>
+
+<section class="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-dots"></div>
+  <div class="hero-glow"></div>
+  <div class="code-bg" id="code-bg"></div>
+  <div class="h-scan"></div><div class="h-scan"></div>
+  <div class="hc hc-tl"></div><div class="hc hc-tr"></div>
+  <div class="hc hc-bl"></div><div class="hc hc-br"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow"><span></span>Tarea 02 · Cultura Digital 2<span></span></p>
+    <h1 class="hero-title">Lenguajes de<br/><span class="r">Programación</span><br/>y <span class="b">Diseño</span></h1>
+    <p class="hero-sub">&lt;web&gt; · &lt;desktop&gt; · &lt;design&gt; · &lt;/syntax&gt;</p>
+    <div class="hero-meta">
+      <span class="hero-meta-item">Cultura Digital 2</span>
+      <span class="hero-meta-item">Héctor Gómez</span>
+      <span class="hero-meta-item">2° Semestre IA</span>
+    </div>
+  </div>
+  <div class="progress-bar" id="progress-bar"></div>
+</section>
+
+<article class="article-body">
+
+  <p class="article-intro">Los lenguajes de programación y diseño son las herramientas con las que se construye el mundo digital. Desde una página web hasta una aplicación de escritorio, cada software que usamos fue escrito en alguno de estos lenguajes. Conocerlos es esencial en la era de la Cultura Digital.</p>
+
+  <!-- ═══════════════════════════════════ -->
+  <!--  01 · DESARROLLO WEB               -->
+  <!-- ═══════════════════════════════════ -->
+  <div class="section-header">
+    <span class="section-num">01</span>
+    <h2 class="section-title">Desarrollo <span>Web</span></h2>
+  </div>
+  <p class="section-desc">Los lenguajes web se dividen en <strong>frontend</strong> (lo que el usuario ve en el navegador) y <strong>backend</strong> (lógica y datos en el servidor). Juntos conforman la base de toda la internet.</p>
+
+  <!-- HTML -->
+  <div class="lang-block">
+    <div class="lang-block-header">
+      <div class="lang-logo logo-html">
+        <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4 2l2.4 27L16 32l9.6-3L28 2H4z" fill="#e44d26"/>
+          <path d="M16 29.4l7.8-2.16 2.05-23H16v25.16z" fill="#f16529"/>
+          <path d="M16 13.5H11.2l-.34-3.8H16V6H7.1l.9 10h8v-.5zm.02 8.42l-.02.006-3.94-1.06-.25-2.82H8.04l.5 5.58 7.44 2.06.04-.01V21.92z" fill="#ebebeb"/>
+          <path d="M16 13.5v3.5h4.57l-.43 4.84-4.14 1.12v3.64l7.45-2.06.05-.6.86-9.58.09-1v-.5H16zm0-7.5v3.7h8.6l.07-.8.16-1.9.08-.94H16z" fill="white"/>
+        </svg>
+      </div>
+      <div class="lang-info">
+        <p class="lang-name">HTML</p>
+        <p class="lang-type">Estructura · Marcado · Frontend</p>
+      </div>
+      <span class="lang-year">1991</span>
+    </div>
+    <div class="lang-body">
+      <p class="lang-desc">HyperText Markup Language es el lenguaje de marcado que define la estructura y contenido de toda página web. No es un lenguaje de programación sino de marcado: describe qué son los elementos (título, párrafo, imagen, botón).</p>
+      <div class="lang-uses"><span class="lang-use">Estructura web</span><span class="lang-use">Formularios</span><span class="lang-use">SEO</span><span class="lang-use">Accesibilidad</span></div>
+      <div class="code-box">
+        <div class="code-box-top"><div class="cd cd-r"></div><div class="cd cd-y"></div><div class="cd cd-g"></div><span class="code-lang-label">HTML</span></div>
+        <pre><span class="cm">&lt;!-- Estructura básica de una página --&gt;</span>
+<span class="tag">&lt;!DOCTYPE html&gt;</span>
+<span class="tag">&lt;html</span> <span class="attr">lang</span>=<span class="val">"es"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;head&gt;</span>
+    <span class="tag">&lt;title&gt;</span>Mi Portafolio<span class="tag">&lt;/title&gt;</span>
+  <span class="tag">&lt;/head&gt;</span>
+  <span class="tag">&lt;body&gt;</span>
+    <span class="tag">&lt;h1&gt;</span>Hola, soy Héctor<span class="tag">&lt;/h1&gt;</span>
+    <span class="tag">&lt;p&gt;</span>Estudiante de IA · 2° Semestre<span class="tag">&lt;/p&gt;</span>
+    <span class="tag">&lt;button&gt;</span>Ver tareas<span class="tag">&lt;/button&gt;</span>
+  <span class="tag">&lt;/body&gt;</span>
+<span class="tag">&lt;/html&gt;</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- CSS -->
+  <div class="lang-block">
+    <div class="lang-block-header">
+      <div class="lang-logo logo-css">
+        <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4 2l2.4 27L16 32l9.6-3L28 2H4z" fill="#1572b6"/>
+          <path d="M16 29.4l7.8-2.16 2.05-23H16v25.16z" fill="#33a9dc"/>
+          <path d="M16 17.5H11.5l-.3-3.5H16V10.5H7.8l.8 9H16v-2zm0 5.36l-.04.01-3.9-1.05-.25-2.82H8.08l.5 5.58 7.4 2.06.02-.007V22.86z" fill="#ebebeb"/>
+          <path d="M16 17.5v2H20.2l-.4 4.84-3.8 1.03v2.99l7.4-2.05.05-.6.85-9.57.09-1.15H16zm0-7v3.5h8.3l.07-.8.15-1.76.08-.94H16z" fill="white"/>
+        </svg>
+      </div>
+      <div class="lang-info"><p class="lang-name">CSS</p><p class="lang-type">Estilo · Diseño visual · Frontend</p></div>
+      <span class="lang-year">1996</span>
+    </div>
+    <div class="lang-body">
+      <p class="lang-desc">Cascading Style Sheets controla toda la apariencia visual de la web: colores, fuentes, tamaños, animaciones y la disposición de los elementos. Trabaja siempre junto a HTML para transformar la estructura en una experiencia visual atractiva.</p>
+      <div class="lang-uses"><span class="lang-use">Estilos visuales</span><span class="lang-use">Animaciones</span><span class="lang-use">Responsive</span><span class="lang-use">Grid &amp; Flexbox</span></div>
+      <div class="code-box">
+        <div class="code-box-top"><div class="cd cd-r"></div><div class="cd cd-y"></div><div class="cd cd-g"></div><span class="code-lang-label">CSS</span></div>
+        <pre><span class="cm">/* Botón con hover animado */</span>
+<span class="sel">.btn-primary</span> {
+  <span class="prop">background</span>: <span class="pval">#1a3fa0</span>;
+  <span class="prop">color</span>: <span class="pval">#ffffff</span>;
+  <span class="prop">padding</span>: <span class="num">.6rem 1.4rem</span>;
+  <span class="prop">border-radius</span>: <span class="num">10px</span>;
+  <span class="prop">transition</span>: <span class="pval">all 0.3s ease</span>;
+}
+<span class="sel">.btn-primary:hover</span> {
+  <span class="prop">background</span>: <span class="pval">#c0211b</span>;
+  <span class="prop">transform</span>: <span class="pval">scale(1.05)</span>;
+}</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript -->
+  <div class="lang-block">
+    <div class="lang-block-header">
+      <div class="lang-logo logo-js">
+        <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="32" height="32" rx="4" fill="#f7df1e"/>
+          <path d="M9.5 25.5c.7 1.1 1.6 1.9 3.2 1.9 1.35 0 2.2-.67 2.2-1.6 0-1.1-.88-1.5-2.37-2.14l-.81-.35c-2.35-1-3.92-2.26-3.92-4.92 0-2.45 1.86-4.3 4.77-4.3 2.07 0 3.56.72 4.63 2.6l-2.53 1.63c-.56-1-.16-1.4-2.1-1.4-.96 0-1.56.6-1.56 1.4 0 .97.61 1.37 2.02 1.97l.81.35c2.77 1.19 4.35 2.4 4.35 5.12 0 2.93-2.3 4.54-5.4 4.54-3.03 0-4.98-1.44-5.94-3.33L9.5 25.5zm11.1.27c.8 1.34 1.9 2.32 3.82 2.32 1.6 0 2.64-.8 2.64-1.91 0-1.33-.84-1.8-2.26-2.44l-.65-.28c-2.82-1.2-4.7-2.73-4.7-5.94 0-2.89 2.2-5.08 5.65-5.08 2.45 0 4.21.85 5.48 3.08l-2.49 1.6c-.66-1.18-1.37-1.65-2.49-1.65-1.14 0-1.86.72-1.86 1.65 0 1.16.72 1.63 2.38 2.34l.65.28c3.33 1.43 5.22 2.89 5.22 6.17 0 3.54-2.78 5.08-6.52 5.08-3.33 0-5.48-1.58-6.52-3.66l2.65-1.62z" fill="#323330"/>
+        </svg>
+      </div>
+      <div class="lang-info"><p class="lang-name">JavaScript</p><p class="lang-type">Interactividad · Frontend · Backend</p></div>
+      <span class="lang-year">1995</span>
+    </div>
+    <div class="lang-body">
+      <p class="lang-desc">JavaScript es el único lenguaje de programación nativo del navegador. Añade toda la interactividad: menús, validaciones, animaciones dinámicas y llamadas a servidores. Con Node.js también funciona en el backend.</p>
+      <div class="lang-uses"><span class="lang-use">Interactividad</span><span class="lang-use">APIs REST</span><span class="lang-use">Node.js</span><span class="lang-use">React / Vue</span></div>
+      <div class="code-box">
+        <div class="code-box-top"><div class="cd cd-r"></div><div class="cd cd-y"></div><div class="cd cd-g"></div><span class="code-lang-label">JavaScript</span></div>
+        <pre><span class="cm">// Función con arrow y template literals</span>
+<span class="kw">const</span> <span class="fn">saludar</span> = (nombre) => {
+  <span class="kw">const</span> hora = <span class="kw">new</span> Date().getHours();
+  <span class="kw">const</span> turno = hora &lt; 12 ? <span class="str">"mañana"</span>
+              : hora &lt; 18 ? <span class="str">"tarde"</span> : <span class="str">"noche"</span>;
+  <span class="kw">return</span> <span class="str">`Buenas ${turno}, ${nombre}!`</span>;
+};
+console.log(<span class="fn">saludar</span>(<span class="str">"Héctor"</span>));
+<span class="cm">// → Buenas tardes, Héctor!</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHP -->
+  <div class="lang-block">
+    <div class="lang-block-header">
+      <div class="lang-logo logo-php" style="background:#8892bf;">
+        <svg viewBox="0 0 42 20" xmlns="http://www.w3.org/2000/svg">
+          <text x="21" y="15" font-family="monospace" font-weight="bold" font-size="14" fill="white" text-anchor="middle">php</text>
+        </svg>
+      </div>
+      <div class="lang-info"><p class="lang-name">PHP</p><p class="lang-type">Backend · Servidor · Web dinámica</p></div>
+      <span class="lang-year">1994</span>
+    </div>
+    <div class="lang-body">
+      <p class="lang-desc">PHP es el lenguaje del servidor más usado del mundo: potencia el 77% de todos los sitios web, incluyendo WordPress. Se ejecuta en el servidor y genera HTML dinámico que se envía al navegador del usuario.</p>
+      <div class="lang-uses"><span class="lang-use">WordPress</span><span class="lang-use">Bases de datos</span><span class="lang-use">Autenticación</span><span class="lang-use">APIs</span></div>
+      <div class="code-box">
+        <div class="code-box-top"><div class="cd cd-r"></div><div class="cd cd-y"></div><div class="cd cd-g"></div><span class="code-lang-label">PHP</span></div>
+        <pre><span class="cm">// Variables y condicionales en PHP</span>
+<span class="tag">&lt;?php</span>
+<span class="kw">$nombre</span>   = <span class="str">"Héctor"</span>;
+<span class="kw">$semestre</span> = <span class="num">2</span>;
+
+<span class="kw">if</span> (<span class="kw">$semestre</span> > <span class="num">1</span>) {
+  <span class="kw">echo</span> <span class="str">"Bienvenido, {$nombre}. Semestre {$semestre}"</span>;
+}
+<span class="cm">// → Bienvenido, Héctor. Semestre 2</span>
+<span class="tag">?&gt;</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="article-divider"></div>
+
+  <!-- ═══════════════════════════════════ -->
+  <!--  02 · DESARROLLO DE ESCRITORIO     -->
+  <!-- ═══════════════════════════════════ -->
+  <div class="section-header">
+    <span class="section-num">02</span>
+    <h2 class="section-title">Desarrollo de <span>Escritorio</span></h2>
+  </div>
+  <p class="section-desc">Las aplicaciones de escritorio se instalan directamente en la computadora. Requieren lenguajes más robustos y cercanos al sistema operativo, con mayor rendimiento y acceso al hardware.</p>
+
+  <!-- Python -->
+  <div class="lang-block">
+    <div class="lang-block-header">
+      <div class="lang-logo logo-py">
+        <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M15.9 2C11.3 2 11.6 4 11.6 4l.01 2.08h4.4v.62H9.5S7 6.44 7 11.1c0 4.65 2.58 4.49 2.58 4.49h1.54v-2.16s-.08-2.58 2.54-2.58h4.38s2.46.04 2.46-2.38V4.43S20.85 2 15.9 2zm-2.43 1.4c.44 0 .8.36.8.8s-.36.8-.8.8-.8-.36-.8-.8.36-.8.8-.8z" fill="#366994"/>
+          <path d="M16.1 30c4.6 0 4.3-2 4.3-2l-.01-2.08h-4.4v-.62h6.52S25 25.56 25 20.9c0-4.65-2.58-4.49-2.58-4.49h-1.54v2.16s.08 2.58-2.54 2.58h-4.38s-2.46-.04-2.46 2.38v3.64S11.15 30 16.1 30zm2.43-1.4c-.44 0-.8-.36-.8-.8s.36-.8.8-.8.8.36.8.8-.36.8-.8.8z" fill="#ffc331"/>
+        </svg>
+      </div>
+      <div class="lang-info"><p class="lang-name">Python</p><p class="lang-type">IA · Escritorio · Ciencia de datos</p></div>
+      <span class="lang-year">1991</span>
+    </div>
+    <div class="lang-body">
+      <p class="lang-desc">El lenguaje más popular del mundo actualmente. Su sintaxis sencilla lo hace ideal para principiantes, pero su potencia lo hace líder en Inteligencia Artificial, machine learning, automatización y análisis de datos.</p>
+      <div class="lang-uses"><span class="lang-use">Inteligencia Artificial</span><span class="lang-use">Data Science</span><span class="lang-use">Automatización</span><span class="lang-use">Tkinter GUI</span></div>
+      <div class="code-box">
+        <div class="code-box-top"><div class="cd cd-r"></div><div class="cd cd-y"></div><div class="cd cd-g"></div><span class="code-lang-label">Python</span></div>
+        <pre><span class="cm"># Función con condicionales</span>
+<span class="kw">def</span> <span class="fn">evaluar</span>(calificacion):
+    <span class="kw">if</span> calificacion >= <span class="num">9.0</span>:
+        <span class="kw">return</span> <span class="str">"Excelente rendimiento 🎓"</span>
+    <span class="kw">elif</span> calificacion >= <span class="num">7.0</span>:
+        <span class="kw">return</span> <span class="str">"Buen rendimiento ✅"</span>
+    <span class="kw">else</span>:
+        <span class="kw">return</span> <span class="str">"Necesita mejorar ⚠️"</span>
+
+<span class="fn">print</span>(<span class="fn">evaluar</span>(<span class="num">9.5</span>))
+<span class="cm"># → Excelente rendimiento 🎓</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- Java -->
+  <div class="lang-block">
+    <div class="lang-block-header">
+      <div class="lang-logo logo-java">
+        <svg viewBox="0 0 32 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M11.7 21.8s-1.1.65.8.87c2.3.26 3.47.22 6-.24 0 0 .67.42 1.6.78-5.68 2.44-12.85-.14-8.4-1.41z" fill="#5382a1"/>
+          <path d="M11 19.4s-1.24.92.65 1.11c2.44.27 4.37.3 7.7-.4 0 0 .47.47 1.2.73-6.83 2-14.43.16-9.55-1.44z" fill="#5382a1"/>
+          <path d="M17.4 13.2c1.39 1.6-.37 3.04-.37 3.04s3.54-1.82 1.91-4.1c-1.52-2.12-2.68-3.18 3.62-6.82 0 0-9.88 2.47-5.16 7.88z" fill="#e76f00"/>
+          <path d="M24.5 23.6s.82.67-.9 1.19c-3.27.99-13.6 1.29-16.48.04-1.03-.45.9-1.07 1.5-1.2.64-.14.99-.11.99-.11-1.14-.8-7.37 1.58-3.16 2.26 11.46 1.86 20.9-.84 18.05-2.18z" fill="#5382a1"/>
+          <path d="M12.2 24.9s-5.2 1.24-1.84 1.69c1.42.19 4.26.15 6.9-.08 2.16-.18 4.32-.57 4.32-.57s-.76.33-1.31.7c-5.28 1.39-15.48.79-12.55-.68 2.5-1.25 4.48-1.06 4.48-1.06z" fill="#5382a1"/>
+          <path d="M19.4 3.5s2.97 2.97-2.82 7.53c-4.64 3.66-1.06 5.75 0 8.13-2.7-2.44-4.69-4.59-3.36-6.59 1.95-2.93 7.36-4.35 6.18-9.07z" fill="#e76f00"/>
+        </svg>
+      </div>
+      <div class="lang-info"><p class="lang-name">Java</p><p class="lang-type">Escritorio · Android · Empresarial</p></div>
+      <span class="lang-year">1995</span>
+    </div>
+    <div class="lang-body">
+      <p class="lang-desc">Uno de los lenguajes más usados en empresas. Su filosofía "Write Once, Run Anywhere" permite ejecutar el mismo código en cualquier sistema operativo. Es la base del desarrollo Android y sistemas bancarios.</p>
+      <div class="lang-uses"><span class="lang-use">Android</span><span class="lang-use">Sistemas bancarios</span><span class="lang-use">Spring Boot</span><span class="lang-use">Apps empresariales</span></div>
+      <div class="code-box">
+        <div class="code-box-top"><div class="cd cd-r"></div><div class="cd cd-y"></div><div class="cd cd-g"></div><span class="code-lang-label">Java</span></div>
+        <pre><span class="cm">// Clase con constructor y método</span>
+<span class="kw">public class</span> <span class="ty">Estudiante</span> {
+  <span class="kw">private</span> <span class="ty">String</span> nombre;
+  <span class="kw">private int</span> semestre;
+
+  <span class="kw">public</span> <span class="fn">Estudiante</span>(<span class="ty">String</span> n, <span class="kw">int</span> s) {
+    <span class="kw">this</span>.nombre = n;
+    <span class="kw">this</span>.semestre = s;
+  }
+  <span class="kw">public void</span> <span class="fn">info</span>() {
+    System.out.println(nombre + <span class="str">" - S"</span> + semestre);
+  }
+}</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- C++ -->
+  <div class="lang-block">
+    <div class="lang-block-header">
+      <div class="lang-logo logo-cpp" style="background:#ddeaff;">
+        <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="18" cy="18" r="16" fill="#00599C"/>
+          <text x="18" y="23" font-family="monospace" font-weight="bold" font-size="11" fill="white" text-anchor="middle">C++</text>
+        </svg>
+      </div>
+      <div class="lang-info"><p class="lang-name">C / C++</p><p class="lang-type">Sistemas · Videojuegos · Alto rendimiento</p></div>
+      <span class="lang-year">1972 / 1985</span>
+    </div>
+    <div class="lang-body">
+      <p class="lang-desc">Lenguajes de bajo nivel que ofrecen control máximo del hardware. Son la base de sistemas operativos como Windows y Linux, motores de videojuegos como Unreal Engine, y software embebido en dispositivos electrónicos.</p>
+      <div class="lang-uses"><span class="lang-use">Sistemas operativos</span><span class="lang-use">Videojuegos</span><span class="lang-use">Drivers</span><span class="lang-use">Unreal Engine</span></div>
+      <div class="code-box">
+        <div class="code-box-top"><div class="cd cd-r"></div><div class="cd cd-y"></div><div class="cd cd-g"></div><span class="code-lang-label">C++</span></div>
+        <pre><span class="cm">// Programa básico con entrada/salida</span>
+<span class="kw">#include</span> <span class="str">&lt;iostream&gt;</span>
+<span class="kw">using namespace</span> std;
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+  <span class="ty">string</span> nombre = <span class="str">"Héctor"</span>;
+  <span class="kw">int</span> semestre = <span class="num">2</span>;
+  cout &lt;&lt; <span class="str">"Hola, "</span> &lt;&lt; nombre
+       &lt;&lt; <span class="str">". Semestre: "</span> &lt;&lt; semestre;
+  <span class="kw">return</span> <span class="num">0</span>;
+}</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- C# -->
+  <div class="lang-block">
+    <div class="lang-block-header">
+      <div class="lang-logo" style="background:#edfaf2;">
+        <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="18" cy="18" r="16" fill="#9B4F96"/>
+          <text x="18" y="23" font-family="serif" font-weight="bold" font-size="13" fill="white" text-anchor="middle">C#</text>
+        </svg>
+      </div>
+      <div class="lang-info"><p class="lang-name">C# (C Sharp)</p><p class="lang-type">Escritorio Windows · Unity · .NET</p></div>
+      <span class="lang-year">2000</span>
+    </div>
+    <div class="lang-body">
+      <p class="lang-desc">Desarrollado por Microsoft, C# es el lenguaje principal del ecosistema .NET. Se usa para aplicaciones Windows, videojuegos con Unity y desarrollo web con ASP.NET. Muy demandado en el mercado laboral.</p>
+      <div class="lang-uses"><span class="lang-use">Unity (videojuegos)</span><span class="lang-use">ASP.NET</span><span class="lang-use">Windows Apps</span><span class="lang-use">Microsoft 365</span></div>
+      <div class="code-box">
+        <div class="code-box-top"><div class="cd cd-r"></div><div class="cd cd-y"></div><div class="cd cd-g"></div><span class="code-lang-label">C#</span></div>
+        <pre><span class="cm">// Propiedad auto y método en C#</span>
+<span class="kw">using</span> System;
+<span class="kw">class</span> <span class="ty">Tarea</span> {
+  <span class="kw">public string</span> Titulo   { <span class="kw">get</span>; <span class="kw">set</span>; }
+  <span class="kw">public bool</span>   Lista    { <span class="kw">get</span>; <span class="kw">set</span>; }
+
+  <span class="kw">public void</span> <span class="fn">Mostrar</span>() {
+    <span class="kw">var</span> ico = Lista ? <span class="str">"✅"</span> : <span class="str">"⏳"</span>;
+    Console.WriteLine(<span class="str">$"{ico} {Titulo}"</span>);
+  }
+}</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="article-divider"></div>
+
+  <!-- ═══════════════════════════════════ -->
+  <!--  03 · DISEÑO Y MAQUETACIÓN         -->
+  <!-- ═══════════════════════════════════ -->
+  <div class="section-header">
+    <span class="section-num">03</span>
+    <h2 class="section-title">Diseño y <span>Maquetación</span></h2>
+  </div>
+  <p class="section-desc">Los lenguajes y herramientas de diseño se enfocan en la <strong>apariencia, experiencia de usuario y comunicación visual</strong>. Son fundamentales para crear interfaces atractivas, accesibles y coherentes.</p>
+
+  <!-- CSS Avanzado -->
+  <div class="lang-block">
+    <div class="lang-block-header">
+      <div class="lang-logo logo-css3">
+        <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4 2l2.4 27L16 32l9.6-3L28 2H4z" fill="#264de4"/>
+          <path d="M16 29.4l7.8-2.16 2.05-23H16v25.16z" fill="#2965f1"/>
+          <path d="M16 17.5H11.5l-.3-3.5H16V10.5H7.8l.8 9H16v-2zm0 5.36l-.04.01-3.9-1.05-.25-2.82H8.08l.5 5.58 7.4 2.06.02-.007V22.86z" fill="#ebebeb"/>
+          <path d="M16 17.5v2H20.2l-.4 4.84-3.8 1.03v2.99l7.4-2.05.05-.6.85-9.57.09-1.15H16zm0-7v3.5h8.3l.07-.8.15-1.76.08-.94H16z" fill="white"/>
+        </svg>
+      </div>
+      <div class="lang-info"><p class="lang-name">CSS Avanzado (CSS3)</p><p class="lang-type">Layouts modernos · Animaciones · Variables</p></div>
+      <span class="lang-year">2011</span>
+    </div>
+    <div class="lang-body">
+      <p class="lang-desc">CSS3 introdujo herramientas poderosas: Flexbox y Grid para layouts complejos, variables CSS para sistemas de diseño, animaciones, transiciones y media queries para diseño responsive adaptable a cualquier pantalla.</p>
+      <div class="lang-uses"><span class="lang-use">Flexbox</span><span class="lang-use">CSS Grid</span><span class="lang-use">Variables CSS</span><span class="lang-use">Animaciones</span><span class="lang-use">Responsive</span></div>
+      <div class="code-box">
+        <div class="code-box-top"><div class="cd cd-r"></div><div class="cd cd-y"></div><div class="cd cd-g"></div><span class="code-lang-label">CSS3 · Grid + Variables</span></div>
+        <pre><span class="cm">/* Sistema de diseño con variables y grid */</span>
+<span class="sel">:root</span> {
+  <span class="prop">--azul</span>:  <span class="pval">#1a3fa0</span>;
+  <span class="prop">--rojo</span>:  <span class="pval">#c0211b</span>;
+  <span class="prop">--radio</span>: <span class="num">12px</span>;
+}
+<span class="sel">.galeria</span> {
+  <span class="prop">display</span>: <span class="pval">grid</span>;
+  <span class="prop">grid-template-columns</span>: <span class="pval">repeat(3, 1fr)</span>;
+  <span class="prop">gap</span>: <span class="num">1rem</span>;
+  <span class="prop">border-radius</span>: var(<span class="pval">--radio</span>);
+}</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sass -->
+  <div class="lang-block">
+    <div class="lang-block-header">
+      <div class="lang-logo logo-sass" style="background:#ffeaf4;">
+        <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="18" cy="18" r="16" fill="#cd6799"/>
+          <text x="18" y="23" font-family="sans-serif" font-weight="bold" font-size="10" fill="white" text-anchor="middle">Sass</text>
+        </svg>
+      </div>
+      <div class="lang-info"><p class="lang-name">Sass / SCSS</p><p class="lang-type">Preprocesador CSS · Diseño escalable</p></div>
+      <span class="lang-year">2006</span>
+    </div>
+    <div class="lang-body">
+      <p class="lang-desc">Sass extiende CSS con características de programación: variables, mixins (funciones reutilizables), herencia y anidamiento. Permite escribir estilos más limpios y mantenibles, especialmente en proyectos grandes.</p>
+      <div class="lang-uses"><span class="lang-use">Variables</span><span class="lang-use">Mixins</span><span class="lang-use">Anidamiento</span><span class="lang-use">Módulos</span></div>
+      <div class="code-box">
+        <div class="code-box-top"><div class="cd cd-r"></div><div class="cd cd-y"></div><div class="cd cd-g"></div><span class="code-lang-label">SCSS · Mixin reutilizable</span></div>
+        <pre><span class="cm">// Mixin para botones de cualquier color</span>
+<span class="kw">$azul</span>:  <span class="str">#1a3fa0</span>;
+<span class="kw">$rojo</span>:  <span class="str">#c0211b</span>;
+
+<span class="kw">@mixin</span> <span class="fn">boton</span>(<span class="kw">$color</span>) {
+  background: <span class="kw">$color</span>;
+  color: white;
+  padding: <span class="num">.5rem 1.2rem</span>;
+  border-radius: <span class="num">10px</span>;
+  &amp;:hover { background: darken(<span class="kw">$color</span>, <span class="num">10%</span>); }
+}
+
+<span class="sel">.btn-azul</span> { <span class="kw">@include</span> <span class="fn">boton</span>(<span class="kw">$azul</span>); }
+<span class="sel">.btn-rojo</span> { <span class="kw">@include</span> <span class="fn">boton</span>(<span class="kw">$rojo</span>); }</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- SVG -->
+  <div class="lang-block">
+    <div class="lang-block-header">
+      <div class="lang-logo logo-svg">
+        <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="2" y="6" width="32" height="24" rx="3" fill="#FFB13B"/>
+          <circle cx="12" cy="18" r="5" fill="white" opacity=".9"/>
+          <polygon points="22,12 34,18 22,24" fill="white" opacity=".9"/>
+        </svg>
+      </div>
+      <div class="lang-info"><p class="lang-name">SVG</p><p class="lang-type">Gráficos vectoriales · Iconografía web</p></div>
+      <span class="lang-year">1999</span>
+    </div>
+    <div class="lang-body">
+      <p class="lang-desc">Scalable Vector Graphics es un formato de imagen basado en XML para gráficos vectoriales. Las imágenes no pierden calidad al escalar. Se usa para íconos, logotipos, ilustraciones e infografías interactivas en web.</p>
+      <div class="lang-uses"><span class="lang-use">Íconos</span><span class="lang-use">Logotipos</span><span class="lang-use">Animaciones</span><span class="lang-use">Infografías</span></div>
+      <div class="code-box">
+        <div class="code-box-top"><div class="cd cd-r"></div><div class="cd cd-y"></div><div class="cd cd-g"></div><span class="code-lang-label">SVG · Gráfico vectorial</span></div>
+        <pre><span class="cm">&lt;!-- Círculo con texto vectorial --&gt;</span>
+<span class="tag">&lt;svg</span> <span class="attr">width</span>=<span class="val">"100"</span> <span class="attr">height</span>=<span class="val">"100"</span>
+     <span class="attr">viewBox</span>=<span class="val">"0 0 100 100"</span>
+     <span class="attr">xmlns</span>=<span class="val">"http://www.w3.org/2000/svg"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;circle</span> <span class="attr">cx</span>=<span class="val">"50"</span> <span class="attr">cy</span>=<span class="val">"50"</span>
+    <span class="attr">r</span>=<span class="val">"45"</span> <span class="attr">fill</span>=<span class="val">"#1a3fa0"</span><span class="tag">/&gt;</span>
+  <span class="tag">&lt;text</span> <span class="attr">x</span>=<span class="val">"50"</span> <span class="attr">y</span>=<span class="val">"56"</span>
+    <span class="attr">text-anchor</span>=<span class="val">"middle"</span>
+    <span class="attr">fill</span>=<span class="val">"white"</span> <span class="attr">font-size</span>=<span class="val">"18"</span><span class="tag">&gt;</span>CD2<span class="tag">&lt;/text&gt;</span>
+<span class="tag">&lt;/svg&gt;</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="article-divider"></div>
+
+  <!-- ═══════════════════════════════════ -->
+  <!--  QUIZ · ¿QUÉ APRENDISTE?           -->
+  <!-- ═══════════════════════════════════ -->
+  <div class="quiz-box">
+    <p class="quiz-title">🧪 Mini Quiz · ¿Qué aprendiste?</p>
+    <div class="quiz-progress" id="quiz-progress">
+      <span class="quiz-dot active"></span>
+      <span class="quiz-dot"></span>
+      <span class="quiz-dot"></span>
+      <span class="quiz-dot"></span>
+      <span class="quiz-dot"></span>
+    </div>
+    <p class="quiz-q" id="quiz-question">¿Cuál es el lenguaje de programación nativo del navegador web?</p>
+    <div class="quiz-options" id="quiz-options">
+      <button class="quiz-opt" onclick="checkAnswer(this, false)">Python</button>
+      <button class="quiz-opt" onclick="checkAnswer(this, true)">JavaScript</button>
+      <button class="quiz-opt" onclick="checkAnswer(this, false)">Java</button>
+      <button class="quiz-opt" onclick="checkAnswer(this, false)">PHP</button>
+    </div>
+    <p class="quiz-feedback" id="quiz-feedback"></p>
+    <button class="quiz-next" id="quiz-next" onclick="nextQuestion()" style="display:none;">Siguiente pregunta →</button>
+  </div>
+
+</article>
+
+<footer>Portafolio · Cultura Digital 2 &nbsp;·&nbsp; <span>Héctor Gómez</span> &nbsp;·&nbsp; 2025</footer>
+
+<script>
+  const canvas=document.getElementById('hero-canvas'),ctx=canvas.getContext('2d');
+  let W,H,P=[];
+  function resize(){W=canvas.width=canvas.offsetWidth;H=canvas.height=canvas.offsetHeight;}
+  window.addEventListener('resize',()=>{resize();init();});resize();
+  const C=['rgba(39,86,212,','rgba(192,33,27,','rgba(91,143,255,'];
+  const r=(a,b)=>Math.random()*(b-a)+a;
+  const cp=()=>({x:r(0,W),y:r(0,H),vx:r(-.25,.25),vy:r(-.25,.25),ra:r(1,2.4),al:r(.12,.5),col:C[Math.floor(Math.random()*C.length)],pu:r(0,Math.PI*2),ps:r(.008,.025)});
+  function init(){P=Array.from({length:Math.min(Math.floor(W*H/9500),80)},cp);}init();
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const dx=P[i].x-P[j].x,dy=P[i].y-P[j].y,d=Math.sqrt(dx*dx+dy*dy);if(d<110){ctx.beginPath();ctx.moveTo(P[i].x,P[i].y);ctx.lineTo(P[j].x,P[j].y);ctx.strokeStyle=`rgba(91,143,255,${(1-d/110)*.1})`;ctx.lineWidth=.5;ctx.stroke();}}
+    P.forEach(p=>{p.pu+=p.ps;const ra=p.ra+Math.sin(p.pu)*.3,al=p.al*(.75+.25*Math.sin(p.pu));ctx.beginPath();ctx.arc(p.x,p.y,ra,0,Math.PI*2);ctx.fillStyle=p.col+al+')';ctx.fill();p.x+=p.vx;p.y+=p.vy;if(p.x<-10)p.x=W+10;if(p.x>W+10)p.x=-10;if(p.y<-10)p.y=H+10;if(p.y>H+10)p.y=-10;});
+    requestAnimationFrame(draw);}draw();
+  const cb=document.getElementById('code-bg');
+  ['def train():','<div class="hero">','SELECT * FROM','const x=express()','padding:1rem','import numpy','function go(){','.card{display:grid}','public class M{','git commit','npm start','pip install','for i in range:','useState(null)','background:#fff','return res.json()'].forEach(s=>{const el=document.createElement('span');el.className='code-line';el.textContent=s;el.style.left=r(2,92)+'%';el.style.animationDuration=r(13,24)+'s';el.style.animationDelay=r(0,18)+'s';cb.appendChild(el);});
+
+  // Quiz
+  const quizData = [
+    {
+      question: "¿Cuál es el lenguaje de programación nativo del navegador web?",
+      options: ["Python", "JavaScript", "Java", "PHP"],
+      correct: 1,
+      feedback: "¡Correcto! JavaScript es el único lenguaje de programación que funciona nativamente en todos los navegadores web."
+    },
+    {
+      question: "¿Qué lenguaje define la estructura y contenido de una página web?",
+      options: ["CSS", "JavaScript", "HTML", "Python"],
+      correct: 2,
+      feedback: "¡Correcto! HTML (HyperText Markup Language) es el lenguaje de marcado que define la estructura de toda página web."
+    },
+    {
+      question: "¿Cuál lenguaje se usa para dar estilo y apariencia visual a las páginas web?",
+      options: ["CSS", "HTML", "PHP", "Java"],
+      correct: 0,
+      feedback: "¡Correcto! CSS (Cascading Style Sheets) controla colores, fuentes, tamaños, animaciones y la disposición visual de los elementos."
+    },
+    {
+      question: "¿Cuál es el lenguaje más popular para Inteligencia Artificial y Ciencia de Datos?",
+      options: ["Java", "C++", "Python", "C#"],
+      correct: 2,
+      feedback: "¡Correcto! Python es el lenguaje líder en IA, machine learning, automatización y análisis de datos gracias a su sintaxis sencilla."
+    },
+    {
+      question: "¿Qué formato de imagen es vectorial y no pierde calidad al escalar?",
+      options: ["PNG", "JPG", "SVG", "GIF"],
+      correct: 2,
+      feedback: "¡Correcto! SVG (Scalable Vector Graphics) es un formato basado en XML para gráficos vectoriales que mantienen calidad a cualquier tamaño."
+    }
+  ];
+
+  let currentQuestion = 0;
+  let score = 0;
+
+  function checkAnswer(btn, isCorrect) {
+    const opts = document.querySelectorAll('.quiz-opt');
+    const fb = document.getElementById('quiz-feedback');
+    const nextBtn = document.getElementById('quiz-next');
+    const dots = document.querySelectorAll('.quiz-dot');
+
+    opts.forEach(o => o.disabled = true);
+    dots[currentQuestion].classList.remove('active');
+    dots[currentQuestion].classList.add('answered');
+
+    if (isCorrect) {
+      btn.classList.add('correct');
+      fb.textContent = quizData[currentQuestion].feedback;
+      fb.style.color = '#52c990';
+      score++;
+    } else {
+      btn.classList.add('wrong');
+      // Marcar la correcta
+      const correctIndex = quizData[currentQuestion].correct;
+      opts[correctIndex].classList.add('correct');
+      fb.textContent = '❌ No exactamente. ' + quizData[currentQuestion].feedback;
+      fb.style.color = '#e05252';
+    }
+
+    fb.classList.add('show');
+
+    if (currentQuestion < quizData.length - 1) {
+      nextBtn.style.display = 'inline-block';
+    } else {
+      nextBtn.textContent = 'Ver resultado final 🏆';
+      nextBtn.style.display = 'inline-block';
+    }
+  }
+
+  function nextQuestion() {
+    currentQuestion++;
+
+    if (currentQuestion >= quizData.length) {
+      showFinalResult();
+      return;
+    }
+
+    const q = quizData[currentQuestion];
+    document.getElementById('quiz-question').textContent = q.question;
+
+    const optsContainer = document.getElementById('quiz-options');
+    optsContainer.innerHTML = '';
+    q.options.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'quiz-opt';
+      btn.textContent = opt;
+      btn.onclick = function() { checkAnswer(this, i === q.correct); };
+      optsContainer.appendChild(btn);
+    });
+
+    document.getElementById('quiz-feedback').classList.remove('show');
+    document.getElementById('quiz-next').style.display = 'none';
+
+    const dots = document.querySelectorAll('.quiz-dot');
+    if (dots[currentQuestion]) dots[currentQuestion].classList.add('active');
+  }
+
+  function showFinalResult() {
+    const percentage = Math.round((score / quizData.length) * 100);
+    let message = '';
+    if (percentage === 100) message = '🎉 ¡Perfecto! Eres un experto en lenguajes de programación.';
+    else if (percentage >= 80) message = '👏 ¡Muy bien! Tienes excelentes conocimientos.';
+    else if (percentage >= 60) message = '👍 ¡Bien hecho! Pero aún puedes mejorar.';
+    else message = '📚 Sigue estudiando, ¡tú puedes mejorar!';
+
+    document.querySelector('.quiz-box').innerHTML = `
+      <p class="quiz-title">🏆 Resultado Final</p>
+      <p style="font-size:3rem;font-family:'Syne',sans-serif;color:white;text-align:center;margin:1rem 0;">${score}/${quizData.length}</p>
+      <p style="font-size:1.1rem;color:rgba(255,255,255,.7);text-align:center;margin-bottom:1.5rem;">${percentage}% de aciertos</p>
+      <p style="font-size:.9rem;color:rgba(255,255,255,.5);text-align:center;">${message}</p>
+      <button class="quiz-next" onclick="location.reload()" style="display:block;margin:1.5rem auto 0;">Reintentar quiz ↻</button>
+    `;
+  }
+  const bar=document.getElementById('progress-bar');
+  window.addEventListener('scroll',()=>{const t=window.scrollY,d=document.documentElement.scrollHeight-window.innerHeight;bar.style.width=(t/d*100)+'%';});
+</script>
+</body>
+</html>
